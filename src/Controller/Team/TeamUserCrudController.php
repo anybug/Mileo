@@ -70,7 +70,7 @@ class TeamUserCrudController extends AbstractCrudController
             <span class="fs-6 fw-normal">
             Gestion de l\'effectif de votre équipe: chacun des membres peut se connecter à la plateforme indépendamment afin d\'effectuer sa saisie en toute autonomie. 
             Vous pouvez aussi vous connecter à leur compte à des fins de saisie ou de vérification.<br />
-            La liste ci-dessous affiche par défaut vos collaborateurs actifs faisant partie de l\'effectif. C\'est ce nombre qui est utilisé lors de la facturation mensuelle de Mileo.
+            La liste ci-dessous affiche par défaut vos <strong>collaborateurs actifs</strong> faisant partie de l\'effectif. C\'est ce nombre qui est utilisé lors de la <strong>facturation mensuelle</strong> de Mileo.
             Si vous souhaitez afficher également les collaborateurs sortis de l\'effectif, le filtre est à votre disposition.
             </span>')
             ->setDefaultSort(['last_name' => 'ASC', 'first_name' => 'ASC'])
@@ -250,13 +250,13 @@ class TeamUserCrudController extends AbstractCrudController
         }
 
         if ($pageName === Crud::PAGE_NEW || $pageName === Crud::PAGE_EDIT) {
-            yield FormField::addColumn(12);
+            yield FormField::addColumn(6);
             yield FormField::addFieldset('Informations personnelles')->setIcon('fa fa fa-id-card');
-            yield Field::new('first_name')->setFormTypeOptions(['required' => true])->setColumns(6);
-            yield Field::new('last_name')->setFormTypeOptions(['required' => true])->setColumns(6);
+            yield Field::new('first_name')->setFormTypeOptions(['required' => true]);
+            yield Field::new('last_name')->setFormTypeOptions(['required' => true]);
             yield Field::new('workforceEntryDate', "Date d'entrée dans l'effectif")->setHelp('Facultatif: uniquement pour informations')->setColumns(6);
             
-            
+            yield FormField::addColumn(6);
             yield FormField::addFieldset('Profil')->setIcon('fa fa fa-user');
             yield Field::new('email', 'Adresse e-mail')->setHelp('L\'adresse e-mail est utilisée comme nom d\'utilisateur pour se connecter à la plateforme');
             yield Field::new('plainPassword')
@@ -285,7 +285,8 @@ class TeamUserCrudController extends AbstractCrudController
                         ? 'Laissez vide pour conserver le mot de passe actuel.'
                         : ''
                 );
-            yield BooleanField::new('active', 'Profil activé')->setHelp("Si désactivé, l'utilisateur ne peut pas se connecter à la plateforme");
+            // pas utile dans Team, à garder pour Cabinet
+            //yield BooleanField::new('active', 'Profil activé')->setHelp("Si désactivé, l'utilisateur ne peut pas se connecter à la plateforme. N'influence pas la facturation mensuelle.");
 
             $context = $this->getContext();
             $editedUser = $context?->getEntity()?->getInstance();
@@ -605,7 +606,9 @@ class TeamUserCrudController extends AbstractCrudController
 
         $collaborator
             ->setWorkforceExitDate(null)
-            ->setActive(true);
+            ->setWorkforceEntryDate(new \DateTimeImmutable())
+            ->setActive(true)
+        ;
 
         $this->entityManager->flush();
 
@@ -720,7 +723,8 @@ class TeamUserCrudController extends AbstractCrudController
                 );
             } else {
                 $collaborator
-                    ->setWorkforceExitDate($exitDate);
+                    ->setWorkforceExitDate($exitDate)
+                    ->setActive(false);
 
                 $this->entityManager->flush();
 
