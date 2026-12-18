@@ -3,7 +3,6 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Order;
-use App\Utils\InvoicePdf;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\QueryBuilder;
 use App\Service\Billing\OrderFacturXGenerator;

@@ -12,23 +12,23 @@ class UserAddress
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'userAddresses')]
-    private $user;
+    private ?User $user = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $name;
+    private ?string $name = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $address;
+    private ?string $address = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $reason = null;
 
     #[ORM\Column(type: 'boolean', nullable: true)]
-    private $is_default;
+    private ?bool $is_default = null;
 
     public function getId(): ?int
     {

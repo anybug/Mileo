@@ -10,51 +10,47 @@ use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntityUpdatedEvent;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
+/**
+ * @phpstan-type PreviewTrip array<string, mixed>
+ */
 class TripDuplicationService
 {
-    private $entityManager;
-    private $dispatcher;
-
-    public function __construct(EntityManagerInterface $entityManager, EventDispatcherInterface $dispatcher)
-    {
-        $this->entityManager = $entityManager;
-        $this->dispatcher = $dispatcher;
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly EventDispatcherInterface $dispatcher,
+    ) {
     }
-    
-    public function generatePreviewTrips(Report $report, string $action, string $source, string $destination, ?string $copyMode = 'week_for_week'): array
+
+    /**
+     * @return list<PreviewTrip>
+     */
+    public function generatePreviewTrips(Report $report, string $action, ?int $source, string $destination, ?string $copyMode = 'week_for_week'): array
     {
 
         $previewTrips = [];
 
         if ($action === 'duplicate_week') {
             // Récupérer les trajets de la semaine source
-            $sourceWeekLines = $report->getReportLinesForWeek($source);
-            if (count($sourceWeekLines)<1) {
+            $sourceWeekLines = $source !== null ? $report->getReportLinesForWeek($source) : [];
+            $firstDate = $sourceWeekLines !== [] ? $sourceWeekLines[0]->getTravelDate() : null;
+            if ($firstDate === null) {
                 return [];
             }
 
-            // Récupérer la date du premier trajet de la semaine source pour calculer les décalages
-            $firstLine = $sourceWeekLines[0];
-            $sourceWeekDate = $firstLine->getTravelDate();
-            $sourceWeekNumber = (int)$sourceWeekDate->format('W');
-            $sourceYear = (int)$sourceWeekDate->format('Y');
+            // Décalage par dates (et non par numéro de semaine ISO, faux à cheval
+            // sur deux années : le 29/12/2025 est en semaine 1 de 2026)
+            $sourceMonday = $this->mondayOf($firstDate);
+            $targetMondays = $this->getTargetMondays($sourceMonday, $destination, $report);
 
-            // Calculer les semaines cibles en fonction de la destination
-            $targetWeeks = $this->getTargetWeeks($sourceWeekDate, $destination);
-
-            // Pour chaque trajet de la semaine source
             foreach ($sourceWeekLines as $line) {
                 $originalDate = $line->getTravelDate();
-                $dayOfWeek = (int)$originalDate->format('N'); // 1 (lundi) à 7 (dimanche)
+                if ($originalDate === null) {
+                    continue;
+                }
+                $dayOffset = (int) $originalDate->format('N') - 1; // 0 (lundi) à 6 (dimanche)
 
-                // Pour chaque semaine cible
-                foreach ($targetWeeks as $targetWeek)  
-                {
-                    // Calculer la date cible
-                    if($targetWeek === $sourceWeekNumber) {
-                        continue;
-                    }
-                    $targetDate = $this->calculateTargetDate($sourceWeekDate, $targetWeek, $dayOfWeek);
+                foreach ($targetMondays as $targetMonday) {
+                    $targetDate = (clone $targetMonday)->modify("+{$dayOffset} days");
 
                     // Vérifier que la date cible est dans le mois du rapport
                     if ($this->isDateInReportMonth($targetDate, $report)) {
@@ -66,15 +62,11 @@ class TripDuplicationService
 
         elseif ($action === 'duplicate_trip') {
             // Récupérer le trajet source
-            $trip = $report->getReportLineById($source);
-            if (!$trip) {
+            $trip = $source !== null ? $report->getReportLineById($source) : null;
+            $originalDate = $trip?->getTravelDate();
+            if ($trip === null || $originalDate === null) {
                 return [];
             }
-
-            $originalDate = $trip->getTravelDate();
-            $dayOfWeek = (int)$originalDate->format('N'); // 1 (lundi) à 7 (dimanche)
-            $sourceWeekNumber = (int)$originalDate->format('W');
-            $sourceYear = (int)$originalDate->format('Y');
 
             switch ($destination) {
                 case 'whole_week':
@@ -90,36 +82,14 @@ class TripDuplicationService
         }
 
         elseif ($action === 'duplicate_report') {
-            // Récupérer tous les trajets du rapport source
-            $sourceLines = $report->getLines();
-            if ($sourceLines->isEmpty()) {
-                return [];
-            }
-
             // Extraire l'année et le mois de la période cible (format : YYYY-MM)
-            [$targetYear, $targetMonth] = explode('-', $destination);
+            [$targetYear, $targetMonth] = array_map('intval', explode('-', $destination));
 
-            // Pour chaque trajet du rapport source
-            foreach ($sourceLines as $line) {
-                $originalDate = $line->getTravelDate();
-                if ($copyMode === 'day_for_day') {
-                    // Copie jour pour jour (ex. : 4 mars → 4 avril)
-                    $targetDate = new DateTime(sprintf('%04d-%02d-%02d', $targetYear, $targetMonth, (int)$originalDate->format('d')));
-                    if ((int)$targetDate->format('m') === (int) $targetMonth) {
-                        $previewTrips[] = $this->createPreviewTrip($line, $targetDate->format('Y-m-d'));
-                    }
-                } else {
-                    $dayOfWeek = (int)$originalDate->format('N'); // Jour de la semaine (1-7)
-                    $dayOfMonth = (int)$originalDate->format('j'); // Jour du mois (1-31)
-
-                    // Calculer la date cible dans le mois/année cible
-                    $targetDate = $this->calculateTargetDateForReportDuplication($originalDate, $targetYear, $targetMonth, $dayOfWeek, $dayOfMonth);
-
-                    // Vérifier que la date cible est valide (dans le mois cible)
-                    if ($targetDate) {
-                        $previewTrips[] = $this->createPreviewTrip($line, $targetDate->format('Y-m-d'));
-                    }
-                }
+            // Même calcul que duplicateReport() : l'aperçu montre exactement ce qui sera créé
+            foreach ($this->planReportDuplication($report, $targetYear, $targetMonth, $copyMode) as [$line, $targetDate]) {
+                $preview = $this->createPreviewTrip($line, $targetDate->format('Y-m-d'));
+                $preview['amount'] = $this->recalculatedAmount($line);
+                $previewTrips[] = $preview;
             }
         }
 
@@ -131,45 +101,38 @@ class TripDuplicationService
         return $previewTrips;
     }
 
-    private function getTargetWeeks(DateTime $sourceWeekDate, string $destination): array
+    /**
+     * Lundis des semaines cibles (hors semaine source).
+     *
+     * @return list<DateTime>
+     */
+    private function getTargetMondays(DateTime $sourceMonday, string $destination, Report $report): array
     {
-        $targetWeeks = [];
-        $sourceYear = (int)$sourceWeekDate->format('Y');
-        $sourceMonth = (int)$sourceWeekDate->format('m');
-
         if ($destination === 'next_week') {
-            $targetWeeks[] = (int)$sourceWeekDate->format('W') + 1;
-        } elseif ($destination === 'full_month') {
-            // Récupérer toutes les semaines du mois, en vérifiant qu'elles sont bien dans le mois
-            $startOfMonth = (clone $sourceWeekDate)->modify('first day of this month');
-            $endOfMonth = (clone $sourceWeekDate)->modify('last day of this month');
+            return [(clone $sourceMonday)->modify('+7 days')];
+        }
 
-            // Parcourir chaque jour du mois et récupérer les numéros de semaine uniques
-            $currentDate = clone $startOfMonth;
-            while ($currentDate <= $endOfMonth) {
-                $weekNumber = (int)$currentDate->format('W');
-                if (!in_array($weekNumber, $targetWeeks)) {
-                    $targetWeeks[] = $weekNumber;
-                }
-                $currentDate->modify('+1 day');
+        if ($destination !== 'full_month') {
+            return [];
+        }
+
+        // Toutes les semaines qui touchent le mois du rapport
+        $monthStart = DateTime::createFromInterface($report->getStartDate() ?? $sourceMonday)->modify('first day of this month');
+        $monthEnd = (clone $monthStart)->modify('last day of this month');
+
+        $mondays = [];
+        for ($monday = $this->mondayOf($monthStart); $monday <= $monthEnd; $monday = (clone $monday)->modify('+7 days')) {
+            if ($monday != $sourceMonday) {
+                $mondays[] = $monday;
             }
         }
 
-        return $targetWeeks;
+        return $mondays;
     }
 
-
-    private function calculateTargetDate(DateTime $sourceWeekDate, int $targetWeek, int $dayOfWeek): DateTime
+    private function mondayOf(\DateTimeInterface $date): DateTime
     {
-        $sourceYear = (int)$sourceWeekDate->format('Y');
-        $targetDate = (clone $sourceWeekDate)->setISODate($sourceYear, $targetWeek, $dayOfWeek);
-
-        // Si la date cible est en janvier de l'année suivante, reculer d'une année
-        if ((int)$targetDate->format('m') === 1 && (int)$targetDate->format('Y') > $sourceYear) {
-            $targetDate->setISODate($sourceYear, $targetWeek, $dayOfWeek);
-        }
-
-        return $targetDate;
+        return DateTime::createFromInterface($date)->setTime(0, 0)->modify('monday this week');
     }
 
     private function isDateInReportMonth(DateTime $date, Report $report): bool
@@ -180,8 +143,12 @@ class TripDuplicationService
         return $date >= $reportStart && $date <= $reportEnd;
     }
 
-    private function duplicateToWholeWeek($trip, DateTime $originalDate): array
+    /**
+     * @return list<PreviewTrip>
+     */
+    private function duplicateToWholeWeek(ReportLine $trip, \DateTimeInterface $originalDate): array
     {
+        $originalDate = DateTime::createFromInterface($originalDate);
         $previewTrips = [];
         $startOfWeek = (clone $originalDate)->modify('this week monday');
         $originalDayOfWeek = (int)$originalDate->format('N'); // Jour de la semaine du trajet source (1-7)
@@ -200,8 +167,12 @@ class TripDuplicationService
         return $previewTrips;
     }
 
-    private function duplicateToAllWeeksSameDay($trip, DateTime $originalDate, Report $report): array
+    /**
+     * @return list<PreviewTrip>
+     */
+    private function duplicateToAllWeeksSameDay(ReportLine $trip, \DateTimeInterface $originalDate, Report $report): array
     {
+        $originalDate = DateTime::createFromInterface($originalDate);
         $previewTrips = [];
         $dayOfWeek = (int)$originalDate->format('N');
         $originalDateString = $originalDate->format('Y-m-d');
@@ -222,8 +193,12 @@ class TripDuplicationService
     }
 
     // Dupliquer le trajet sur tous les jours ouvrables du mois
-    private function duplicateToAllWorkingDays($trip, DateTime $originalDate, Report $report): array
+    /**
+     * @return list<PreviewTrip>
+     */
+    private function duplicateToAllWorkingDays(ReportLine $trip, \DateTimeInterface $originalDate, Report $report): array
     {
+        $originalDate = DateTime::createFromInterface($originalDate);
         $previewTrips = [];
         $originalDateString = $originalDate->format('Y-m-d');
         $startOfMonth = (clone $originalDate)->modify('first day of this month');
@@ -233,7 +208,7 @@ class TripDuplicationService
         foreach ($period as $currentDate) {
             $dayOfWeek = (int)$currentDate->format('N');
             $currentDateString = $currentDate->format('Y-m-d');
-            if ($dayOfWeek >= 1 && $dayOfWeek <= 6 && $currentDateString !== $originalDateString) {
+            if ($dayOfWeek <= 6 && $currentDateString !== $originalDateString) {
                 $previewTrips[] = $this->createPreviewTrip($trip, $currentDateString);
             }
         }
@@ -241,40 +216,103 @@ class TripDuplicationService
         return $previewTrips;
     }
 
-    public function calculateTargetDateForReportDuplication(DateTime $originalDate, int $targetYear, int $targetMonth, int $dayOfWeek, int $dayOfMonth): ?DateTime
+    /**
+     * Associe chaque trajet du rapport source à sa date dans le mois cible.
+     * Source unique pour l'aperçu et pour la duplication réelle.
+     *
+     * - day_for_day : même numéro de jour ; les jours absents du mois cible
+     *   (ex. 31 → avril) sont ignorés plutôt qu'empilés sur le dernier jour.
+     * - week_for_week (défaut) : on part de chaque jour du mois cible et on y
+     *   copie les trajets du même jour de semaine, de même rang, dans le mois
+     *   source (2e mardi → 2e mardi). Si ce rang n'existe pas dans la source
+     *   (5e mercredi), on reprend le dernier mercredi de la source : la fin du
+     *   mois cible est ainsi toujours couverte.
+     *
+     * @return list<array{0: ReportLine, 1: \DateTime}> triés par date
+     */
+    public function planReportDuplication(Report $sourceReport, int $targetYear, int $targetMonth, ?string $copyMode = null): array
     {
-        // Trouver le premier jour du mois cible
-        $firstDayOfTargetMonth = new DateTime("first day of $targetYear-$targetMonth");
+        $firstDayOfTarget = new DateTime(sprintf('%04d-%02d-01', $targetYear, $targetMonth));
+        $daysInTarget = (int) $firstDayOfTarget->format('t');
 
-        // Trouver le premier jour de la semaine cible qui correspond au jour de semaine du trajet source
-        $firstDayOfWeekInTargetMonth = clone $firstDayOfTargetMonth;
-        while ((int)$firstDayOfWeekInTargetMonth->format('N') !== $dayOfWeek) {
-            $firstDayOfWeekInTargetMonth->modify('+1 day');
+        // Trajets source regroupés par date
+        $linesByDate = [];
+        foreach ($sourceReport->getLines() as $line) {
+            $date = $line->getTravelDate();
+            if ($date !== null) {
+                $linesByDate[$date->format('Y-m-d')][] = $line;
+            }
+        }
+        ksort($linesByDate);
+
+        if ($linesByDate === []) {
+            return [];
         }
 
-        // Calculer la date cible en conservant le jour de semaine
-        $targetDate = clone $firstDayOfWeekInTargetMonth;
-        $weekOffset = (int)ceil($dayOfMonth / 7) - 1; // Décalage en semaines
-        $targetDate->modify("+$weekOffset weeks");
+        $plan = [];
 
-        // Vérifier que la date cible est toujours dans le mois cible
-        if ((int)$targetDate->format('m') !== $targetMonth) {
-            // Si on dépasse la fin du mois, reculer au dernier jour du mois pour ce jour de semaine
-            $lastDayOfTargetMonth = new DateTime("last day of $targetYear-$targetMonth");
-            while ((int)$targetDate->format('N') !== $dayOfWeek && $targetDate > $firstDayOfTargetMonth) {
-                $targetDate->modify('-1 week');
+        if ($copyMode === 'day_for_day') {
+            foreach ($linesByDate as $date => $lines) {
+                $day = (int) substr($date, 8, 2);
+                if ($day > $daysInTarget) {
+                    continue;
+                }
+                foreach ($lines as $line) {
+                    $plan[] = [$line, (clone $firstDayOfTarget)->setDate($targetYear, $targetMonth, $day)];
+                }
+            }
+
+            return $plan;
+        }
+
+        // week_for_week : dates du mois source par jour de semaine (1-7), dans l'ordre
+        $sourceStart = $sourceReport->getStartDate() !== null
+            ? DateTime::createFromInterface($sourceReport->getStartDate())->modify('first day of this month')
+            : new DateTime(array_key_first($linesByDate).' first day of this month');
+        $sourceStart->setTime(0, 0);
+        $daysInSource = (int) $sourceStart->format('t');
+
+        $sourceDatesByWeekday = [];
+        for ($day = 1; $day <= $daysInSource; $day++) {
+            $date = (clone $sourceStart)->setDate((int) $sourceStart->format('Y'), (int) $sourceStart->format('m'), $day);
+            $sourceDatesByWeekday[(int) $date->format('N')][] = $date->format('Y-m-d');
+        }
+
+        for ($day = 1; $day <= $daysInTarget; $day++) {
+            $targetDate = (clone $firstDayOfTarget)->setDate($targetYear, $targetMonth, $day);
+            $weekday = (int) $targetDate->format('N');
+            $rank = (int) ceil($day / 7); // 1er, 2e… lundi du mois
+
+            $candidates = $sourceDatesByWeekday[$weekday];
+            $sourceDate = $candidates[min($rank, count($candidates)) - 1];
+
+            foreach ($linesByDate[$sourceDate] ?? [] as $line) {
+                $plan[] = [$line, clone $targetDate];
             }
         }
 
-        // Vérifier que la date cible est toujours dans le mois cible
-        if ((int)$targetDate->format('m') === $targetMonth) {
-            return $targetDate;
-        }
-
-        return null;
+        return $plan;
     }
 
-    private function createPreviewTrip(ReportLine $trip, $targetDate): array
+    /**
+     * Montant du trajet avec le barème actuel du véhicule (comme à la création
+     * réelle), à défaut le montant du trajet source.
+     */
+    private function recalculatedAmount(ReportLine $line): ?string
+    {
+        $rate = $line->getVehicule()?->getScale()?->getRate();
+
+        if ($rate === null) {
+            return $line->getAmount();
+        }
+
+        return (string) round($rate * $line->getKmTotal(), 2);
+    }
+
+    /**
+     * @return PreviewTrip
+     */
+    private function createPreviewTrip(ReportLine $trip, string $targetDate): array
     {
         return [
             'date' => $targetDate,
@@ -330,55 +368,26 @@ class TripDuplicationService
         $this->entityManager->persist($newReport);
         $this->entityManager->flush();
 
-        /* Clone des lignes */
-        foreach ($sourceReport->getLines() as $line) {
-
-             $originalDate = $line->getTravelDate();
-
-            // Calcul de la date cible selon le mode
-            if ($copyMode === 'day_for_day') {
-                $day = min((int) $originalDate->format('d'), (int) $endDate->format('d'));
-                $targetDate = new \DateTime(sprintf('%04d-%02d-%02d', $targetYear, $targetMonth, $day));
-            } else {
-                // week_for_week : on conserve "semaine dans le mois" + jour de semaine
-                $dayOfWeek  = (int) $originalDate->format('N');
-                $dayOfMonth = (int) $originalDate->format('j');
-
-                $targetDate = $this->calculateTargetDateForReportDuplication(
-                    $originalDate,
-                    $targetYear,
-                    $targetMonth,
-                    $dayOfWeek,
-                    $dayOfMonth
-                );
-
-                // si pas de date valide dans le mois cible -> on skip la ligne
-                if (!$targetDate) {
-                    continue;
-                }
-            }
-
+        /* Clone des lignes (même calcul de dates que l'aperçu) */
+        foreach ($this->planReportDuplication($sourceReport, $targetYear, $targetMonth, $copyMode) as [$line, $targetDate]) {
             $newLine = new ReportLine();
-            // dd($original->getLines());
             $newLine->setKm($line->getKm());
             $newLine->setIsReturn($line->getIsReturn());
             $newLine->setKmTotal($line->getKmTotal());
-            $newLine->setAmount($line->getAmount());
             $newLine->setStartAdress($line->getStartAdress());
             $newLine->setEndAdress($line->getEndAdress());
             $newLine->setComment($line->getComment());
             $newLine->setVehicule($line->getVehicule());
-            $newLine->setScale($line->getScale());
             $newLine->setTravelDate($targetDate);
-            $scale = $newLine->getVehicule()->getScale();
-            $newLine->setScale($scale);
+            // Barème actuel du véhicule, montant recalculé
+            $newLine->setScale($newLine->getVehicule()->getScale());
             $newLine->calculateAmount();
             $newLine->setReport($newReport);
 
             $this->entityManager->persist($newLine);
-            $this->entityManager->flush();
-                        
         }
+
+        $this->entityManager->flush();
 
         if ($this->entityManager->contains($newReport)) {
             $this->entityManager->refresh($newReport); 

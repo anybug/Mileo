@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\ScaleRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ScaleRepository::class)]
@@ -13,34 +11,26 @@ class Scale
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: Power::class, inversedBy: 'scales')]
-    private $power;
+    private ?Power $power = null;
 
     #[ORM\Column(type: 'integer')]
-    private $year;
+    private ?int $year = null;
 
     #[ORM\Column(type: 'integer')]
-    private $km_min;
+    private ?int $km_min = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $km_max;
+    private ?int $km_max = null;
 
     #[ORM\Column(type: 'float')]
-    private $rate;
+    private ?float $rate = null;
 
     #[ORM\Column(type: 'integer')]
-    private $amount;
-
-    #[ORM\OneToMany(targetEntity: ReportLine::class, mappedBy: 'scale')]
-    private $reportlines;
-
-    public function __construct()
-    {
-        $this->reportlines = new ArrayCollection();
-    }
+    private ?int $amount = null;
 
     public function getId(): ?int
     {
@@ -178,36 +168,6 @@ class Scale
         }
 
         return $scale;
-    }
-
-    /**
-     * @return Collection, ReportLine
-     */
-    public function getReportlines(): Collection
-    {
-        return $this->reportlines;
-    }
-
-    public function addReportline(ReportLine $reportline): self
-    {
-        if (!$this->reportlines->contains($reportline)) {
-            $this->reportlines[] = $reportline;
-            $reportline->setScale($this);
-        }
-
-        return $this;
-    }
-
-    public function removeReportline(ReportLine $reportline): self
-    {
-        if ($this->reportlines->removeElement($reportline)) {
-            // set the owning side to null (unless already changed)
-            if ($reportline->getScale() === $this) {
-                $reportline->setScale(null);
-            }
-        }
-
-        return $this;
     }
 
 }

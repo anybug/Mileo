@@ -16,50 +16,50 @@ class ReportLine
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Report::class, inversedBy: 'lines', cascade: ['persist'])]
-    private $report;
+    private ?Report $report = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: Vehicule::class, inversedBy: 'reportlines')]
-    private $vehicule;
+    private ?Vehicule $vehicule = null;
 
-    private $scale;
+    private ?Scale $scale = null;
 
-    private $favories;
+    private mixed $favories = null;
 
     #[ORM\Column(type: 'date')]
     #[Assert\NotBlank]
     #[Assert\Type('\DateTimeInterface')]
-    private $travel_date;
+    private ?\DateTimeInterface $travel_date = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\NotBlank]
-    private $startAdress;
+    private ?string $startAdress = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\NotBlank]
-    private $endAdress;
+    private ?string $endAdress = null;
 
     #[ORM\Column(type: 'integer')]
     #[Assert\NotBlank]
-    private $km;
+    private ?int $km = null;
 
     #[ORM\Column(type: 'boolean')]
-    private $is_return;
+    private ?bool $is_return = null;
 
     #[ORM\Column(type: 'integer')]
     #[Assert\NotBlank]
-    private $km_total;
+    private ?int $km_total = null;
     
     #[ORM\Column(type: 'decimal', precision: 8, scale: 2)]
     #[Assert\NotBlank]
-    private $amount;
+    private ?string $amount = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\NotBlank]
-    private $comment;
+    private ?string $comment = null;
     
     public function getId(): ?int
     {

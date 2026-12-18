@@ -1,7 +1,6 @@
 {% set currentYear = 'now'|date('Y') %}
 {% set currentMonth = 'now'|date('n') %}
 {% set availableYears = years|default([]) %}
-{% set actionModalId = componentId ~ '-billing-action-modal' %}
 {% set modalId = componentId ~ '-billing-details-modal' %}
 {% set billingPanelId = componentId ~ '-billing-panel' %}
 {% set activityPanelId = componentId ~ '-activity-panel' %}
@@ -54,77 +53,68 @@
             </button>
         {% endif %}
     </div>
-    {% if showBilling %}
+    {% if showBilling and manager is not null %}
+        {% set canManageInvoices = canManageInvoices|default(showBilling) %}
         <div
-            id="{{ billingPanelId }}"
             class="d-none"
+            id="{{ billingPanelId }}"
             role="tabpanel"
             aria-labelledby="{{ billingTabId }}"
             data-team-main-view-pane="billing"
         >
-            <div class="row g-3 align-items-end mb-3">
-                <div class="col-12 col-sm-auto">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                <div>
                     <label
+                        class="form-label mb-1"
                         for="{{ componentId }}-billing-year-select"
-                        class="form-label text-muted mb-1"
                     >
                         {{ 'Année de facturation'|trans }}
                     </label>
 
                     <select
                         id="{{ componentId }}-billing-year-select"
-                        class="form-select fw-bold"
+                        class="form-select"
                         aria-label="{{ 'Année de facturation'|trans }}"
                     >
-                        {% for availableYear in availableYears %}
-                            <option
-                                value="{{ availableYear }}"
-                                {{ availableYear == selectedYear ? 'selected' : '' }}
-                            >
-                                {{ availableYear }}
+                        {% for year in availableYears %}
+                            <option value="{{ year }}" {{ year == selectedYear ? 'selected' : '' }}>
+                                {{ year }}
                             </option>
                         {% endfor %}
                     </select>
                 </div>
 
-                {% for summaryYear in availableYears %}
-                    {% set billingReportsCount = 0 %}
-                    {% set billingTotalIk = 0 %}
-
-                    {% for member in members %}
-                        {% for report in member.reports %}
-                            {% if report.createdAt is not null and report.createdAt|date('Y') == summaryYear %}
-                                {% set billingReportsCount = billingReportsCount + 1 %}
-                                {% set billingTotalIk = billingTotalIk + (report.total|default(0)) %}
-                            {% endif %}
-                        {% endfor %}
+                {% for year in availableYears %}
+                    {% set yearSummary = team_billing_summary(manager, year) %}
+                    {% set billableMemberMonths = 0 %}
+                    {% for line in yearSummary.months %}
+                        {% set billableMemberMonths = billableMemberMonths + line.billableMembersCount %}
                     {% endfor %}
 
                     <div
-                        class="col-6 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
-                        data-team-billing-year-summary="{{ summaryYear }}"
+                        class="d-flex gap-3 {{ year == selectedYear ? '' : 'd-none' }}"
+                        data-team-billing-year-summary="{{ year }}"
                     >
-                        <span class="badge badge-success fs-6 fw-normal px-3 py-2 w-100">
-                            <i class="fa-solid fa-file-lines me-1"></i>
-                            <strong>{{ billingReportsCount }}</strong>
-                            {{ "Rapports facturés"|trans }}
-                        </span>
-                    </div>
+                        <div class="border rounded-3 bg-body p-3">
+                            <span class="text-muted d-block">
+                                {{ 'Collaborateurs facturables (cumul annuel)'|trans }}
+                            </span>
+                            <strong class="fs-4">{{ billableMemberMonths }}</strong>
+                        </div>
 
-                    <div
-                        class="col-6 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
-                        data-team-billing-year-summary="{{ summaryYear }}"
-                    >
-                        <span class="badge badge-primary fs-6 fw-normal px-3 py-2 w-100">
-                            <i class="fa-solid fa-euro-sign me-1"></i>
-                            <strong>{{ billingTotalIk|number_format(2, ',', ' ') }} €</strong>
-                            {{ 'Montant IK'|trans }}
-                        </span>
+                        <div class="border rounded-3 bg-body p-3">
+                            <span class="text-muted d-block">
+                                {{ 'Total HT'|trans }}
+                            </span>
+                            <strong class="fs-4">{{ yearSummary.totalAmountHt|number_format(2, ',', ' ') }} €</strong>
+                        </div>
                     </div>
                 {% endfor %}
             </div>
 
             {% for year in availableYears %}
+                {% set yearSummary = team_billing_summary(manager, year) %}
+
                 <section
                     class="{{ year == selectedYear ? '' : 'd-none' }}"
                     data-team-billing-year-section="{{ year }}"
@@ -137,104 +127,28 @@
                         <table class="table table-sm align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th scope="col">
-                                        {{ 'Mois facturé'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Du mois'|trans }}
-                                    </th>
-
-                                    <th scope="col">
-                                        {{ 'Rattrapage'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Total facturé'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Montant IK'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Facture'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Actions'|trans }}
-                                    </th>
-
-                                    <th scope="col" class="text-end">
-                                        {{ 'Détails'|trans }}
-                                    </th>
+                                    <th scope="col">{{ 'Mois facturé'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'Collaborateurs facturables'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'Montant HT'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'Facture'|trans }}</th>
+                                    {% if canManageInvoices %}
+                                        <th scope="col" class="text-end">{{ 'Actions'|trans }}</th>
+                                    {% endif %}
+                                    <th scope="col" class="text-end">{{ 'Détails'|trans }}</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                {% for month in 1..12 %}
-                                    {% set monthDate = date(year ~ '-' ~ month ~ '-01') %}
-                                    {% set periodKey = monthDate|date('Y-m') %}
-                                    {% set invoice = null%}
-                                    {% set reportDetails = [] %}
-                                    {% set currentPeriodReports = [] %}
-                                    {% set retroReports = [] %}
-                                    {% set totalIk = 0 %}
-                                    {% set detailTemplateId = componentId ~ '-billing-details-' ~ year ~ '-' ~ month %}
-                                    {% set isCurrentMonth = year == currentYear and month == currentMonth %}
-
-                                    {% for member in members %}
-                                        {% for report in member.reports %}
-                                            {% if report.createdAt is not null and report.createdAt|date('Y-m') == periodKey %}
-                                                {% set isCurrentPeriod = report.startDate is not null
-                                                    and report.startDate|date('Y-m') == periodKey
-                                                %}
-
-                                                {% set reportTotal = report.total|default(0) %}
-                                                {% set reportKm = report.km|default(0) %}
-
-                                                {% set reportDetail = {
-                                                    invoice: report.invoice|default(null),
-                                                    member: member,
-                                                    createdAt: report.createdAt,
-                                                    startDate: report.startDate,
-                                                    lines: report.lines|length,
-                                                    km: reportKm,
-                                                    total: reportTotal,
-                                                    isRetroactive: not isCurrentPeriod,
-                                                    sortKey: (
-                                                        (member.lastName|default('')|lower) ~ '|' ~
-                                                        (member.firstName|default('')|lower) ~ '|' ~
-                                                        (
-                                                            report.startDate is not null
-                                                                ? report.startDate|date('Ym')
-                                                                : report.createdAt|date('Ym')
-                                                        ) ~ '|' ~
-                                                        report.createdAt|date('YmdHis')
-                                                    )
-                                                } %}
-
-                                                {% set reportDetails = reportDetails|merge([reportDetail]) %}
-                                                {% set totalIk = totalIk + reportTotal %}
-
-                                                {% if isCurrentPeriod %}
-                                                    {% set currentPeriodReports = currentPeriodReports|merge([reportDetail]) %}
-                                                {% else %}
-                                                    {% set retroReports = retroReports|merge([reportDetail]) %}
-                                                {% endif %}
-                                            {% endif %}
-                                        {% endfor %}
-                                    {% endfor %}
-
-                                    {% set reportDetails = reportDetails|sort(
-                                        (a, b) => a.sortKey <=> b.sortKey
-                                    ) %}
-                                    {% set invoicedDetails = reportDetails|filter(detail => detail.invoice is not null) %}
-                                    {% set firstInvoicedDetail = invoicedDetails|first %}
-                                    {% set invoice = firstInvoicedDetail ? firstInvoicedDetail.invoice : null %}
+                                {% for line in yearSummary.months %}
+                                    {% set month = line.month %}
+                                    {% set invoice = line.invoice %}
                                     {% set invoiceStatus = invoice is not null ? invoice.statusAsString : null %}
-                                    {% set reportLabel = reportDetails|length > 1 ? 'rapports facturés' : 'rapport facturé' %}
-                                    {% set detailTitle = 'Détail — ' ~ (monthDate|date('F')|trans) ~ ' ' ~ year ~ ' · ' ~ reportDetails|length ~ ' ' ~ reportLabel %}
+                                    {% set isCurrentMonth = year == currentYear and month == currentMonth %}
+                                    {% set detailTemplateId = componentId ~ '-billing-details-' ~ year ~ '-' ~ month %}
+                                    {% set monthName = (year ~ '-' ~ month ~ '-01')|date('F')|trans %}
+                                    {% set memberWord = line.billableMembersCount > 1 ? 'collaborateurs facturables' : 'collaborateur facturable' %}
+                                    {% set detailTitle = 'Détail — ' ~ monthName ~ ' ' ~ year ~ ' · ' ~ line.billableMembersCount ~ ' ' ~ memberWord %}
+                                    {% set amountLabel = line.amountHt is null ? ('Sur devis'|trans) : (line.amountHt|number_format(2, ',', ' ') ~ ' €') %}
 
                                     <tr>
                                         <td scope="row">
@@ -249,38 +163,34 @@
                                                     </span>
                                                 {% endif %}
 
-                                                <span>
-                                                    {{ monthDate|date('F')|trans }}
-                                                </span>
+                                                <span>{{ monthName }}</span>
                                             </div>
                                         </td>
-                                        <td class="text-end">
-                                            {{ currentPeriodReports|length }}
-                                        </td>
 
-                                        <td>
-                                            {% if retroReports is empty %}
-                                                <span class="text-muted">—</span>
-                                            {% else %}
-                                                <span class="badge bg-warning-subtle text-warning-emphasis fw-normal">
-                                                    {{ retroReports|length }}
-                                                    {{ retroReports|length > 1 ? 'rapports rétroactifs' : 'rapport rétroactif' }}
+                                        <td class="text-end fw-semibold">
+                                            {{ line.billableMembersCount }}
+                                            {% if line.adminFloorApplied %}
+                                                <span
+                                                    class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1"
+                                                    title="{{ 'Aucun collaborateur ce mois : plancher administrateur facturé.'|trans }}"
+                                                >
+                                                    {{ 'plancher'|trans }}
                                                 </span>
                                             {% endif %}
                                         </td>
 
-                                        <td class="text-end fw-semibold">
-                                            {{ reportDetails|length }}
+                                        <td class="text-end">
+                                            {% if line.amountHt is null %}
+                                                <span class="badge bg-info-subtle text-info-emphasis fw-normal">
+                                                    {{ 'Sur devis'|trans }}
+                                                </span>
+                                            {% else %}
+                                                {{ line.amountHt|number_format(2, ',', ' ') }} €
+                                            {% endif %}
                                         </td>
 
                                         <td class="text-end">
-                                            {{ totalIk|number_format(2, ',', ' ') }} €
-                                        </td>
-
-                                        <td class="text-end">
-                                            {% if reportDetails is empty %}
-                                                <span class="text-muted">—</span>
-                                            {% elseif invoice is null %}
+                                            {% if invoice is null %}
                                                 <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal">
                                                     {{ 'À créer'|trans }}
                                                 </span>
@@ -309,129 +219,55 @@
                                             {% endif %}
                                         </td>
 
+                                        {% if canManageInvoices %}
                                         <td class="text-end">
-                                            {% if reportDetails is empty or manager is null %}
-                                                <span class="text-muted">—</span>
-                                            {% else %}
-                                                <div class="d-inline-flex justify-content-end gap-2 flex-wrap">
-                                                    {% if invoice is null %}
-                                                        <form
-                                                            method="post"
-                                                            action="{{ path('admin_team_report_invoice_draft', {
-                                                                manager: manager.id,
-                                                                year: year,
-                                                                month: month
-                                                            }) }}"
-                                                            class="d-inline"
+                                            <div class="d-inline-flex justify-content-end gap-2 flex-wrap">
+                                                {% if invoice is null %}
+                                                    <form
+                                                        method="post"
+                                                        action="{{ path('admin_team_report_invoice_draft', {
+                                                            manager: manager.id,
+                                                            year: year,
+                                                            month: month
+                                                        }) }}"
+                                                        class="d-inline"
+                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="_token"
+                                                            value="{{ csrf_token('team_report_invoice_Draft_' ~ manager.id ~ '_' ~ year ~ '_' ~ '%02d'|format(month)) }}"
                                                         >
-                                                            <input
-                                                                type="hidden"
-                                                                name="_token"
-                                                                value="{{ csrf_token('team_report_invoice_Draft_' ~ manager.id ~ '_' ~ year ~ '_' ~ '%02d'|format(month)) }}"
-                                                            >
-                                                            <input
-                                                                type="hidden"
-                                                                name="_redirect"
-                                                                value="{{ billingReturnUrl }}"
-                                                            >
+                                                        <input
+                                                            type="hidden"
+                                                            name="_redirect"
+                                                            value="{{ billingReturnUrl }}"
+                                                        >
 
-                                                            <button type="submit" class="btn btn-primary">
-                                                                <i class="fa-solid fa-file-circle-plus me-1"></i>
-                                                                {{ 'Créer facture'|trans }}
-                                                            </button>
-                                                        </form>
-                                                    {% elseif invoiceStatus == 'Draft' %}
-                                                        <button
-                                                            type="button"
-                                                            class="btn btn-success"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#{{ actionModalId }}"
-                                                            data-team-action-url="{{ path('admin_team_report_invoice_transition', {
-                                                                manager: manager.id,
-                                                                year: year,
-                                                                month: month,
-                                                                transition: 'Sent'
-                                                            }) }}"
-                                                            data-team-action-token="{{ csrf_token('team_report_invoice_Sent_' ~ manager.id ~ '_' ~ year ~ '_' ~ '%02d'|format(month)) }}"
-                                                            data-team-action-title="{{ 'Envoyer la facture'|trans|e('html_attr') }}"
-                                                            data-team-action-message="{{ 'La facture va être générée  puis envoyée au manager. Confirmer l’envoi ?'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-label="{{ 'Envoyer'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-class="btn-success"
-                                                            data-team-action-submit-icon="fa-solid fa-paper-plane"
-                                                        >
-                                                            <i class="fa-solid fa-paper-plane me-1"></i>
-                                                            {{ 'Envoyer'|trans }}
+                                                        <button type="submit" class="btn btn-primary">
+                                                            <i class="fa-solid fa-file-circle-plus me-1"></i>
+                                                            {{ 'Créer facture'|trans }}
                                                         </button>
-
-                                                        <button
-                                                            type="button"
-                                                            class="btn btn-danger"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#{{ actionModalId }}"
-                                                            data-team-action-url="{{ path('admin_team_report_invoice_transition', {
-                                                                manager: manager.id,
-                                                                year: year,
-                                                                month: month,
-                                                                transition: 'Cancelled'
-                                                            }) }}"
-                                                            data-team-action-token="{{ csrf_token('team_report_invoice_Cancelled_' ~ manager.id ~ '_' ~ year ~ '_' ~ '%02d'|format(month)) }}"
-                                                            data-team-action-title="{{ 'Annuler la facture'|trans|e('html_attr') }}"
-                                                            data-team-action-message="{{ 'Cette facture brouillon sera annulée. Elle pourra ensuite être modifiée. Confirmer l’annulation ?'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-label="{{ 'Annuler la facture'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-class="btn-danger"
-                                                            data-team-action-submit-icon="fa-solid fa-ban"
-                                                        >
-                                                            <i class="fa-solid fa-ban me-1"></i>
-                                                            {{ 'Annuler'|trans }}
-                                                        </button>
-                                                    {% elseif invoiceStatus == 'Sent' %}
-                                                        <button
-                                                            type="button"
-                                                            class="btn btn-success"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#{{ actionModalId }}"
-                                                            data-team-action-url="{{ path('admin_team_report_invoice_transition', {
-                                                                manager: manager.id,
-                                                                year: year,
-                                                                month: month,
-                                                                transition: 'Paid'
-                                                            }) }}"
-                                                            data-team-action-token="{{ csrf_token('team_report_invoice_Paid_' ~ manager.id ~ '_' ~ year ~ '_' ~ '%02d'|format(month)) }}"
-                                                            data-team-action-title="{{ 'Marquer comme payée'|trans|e('html_attr') }}"
-                                                            data-team-action-message="{{ 'Cette facture sera marquée comme payée. Confirmer le paiement ?'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-label="{{ 'Confirmer le paiement'|trans|e('html_attr') }}"
-                                                            data-team-action-submit-class="btn-success"
-                                                            data-team-action-submit-icon="fa-solid fa-check"
-                                                        >
-                                                            <i class="fa-solid fa-check me-1"></i>
-                                                            {{ 'Payée'|trans }}
-                                                        </button>
-                                                    {% elseif invoiceStatus == 'Cancelled' %}
-                                                        {% set invoiceEditUrl = ea_url()
+                                                    </form>
+                                                {% else %}
+                                                    {# Envoi, paiement, suppression : depuis la facture (InvoiceCrudController) #}
+                                                    <a
+                                                        href="{{ ea_url()
                                                             .unsetAll()
                                                             .setController('App\\Controller\\Admin\\InvoiceCrudController')
-                                                            .setAction('edit')
-                                                            .setEntityId(invoice.id)
-                                                        %}
-
-                                                        <a
-                                                            href="{{ invoiceEditUrl }}"
-                                                            class="btn btn-warning"
-                                                            title="{{ 'Modifier la facture annulée'|trans }}"
-                                                        >
-                                                            <i class="fa-solid fa-pen-to-square me-1"></i>
-                                                            {{ 'Modifier'|trans }}
-                                                        </a>
-                                                    {% else %}
-                                                        <span class="text-muted">—</span>
-                                                    {% endif %}
-                                                </div>
-                                            {% endif %}
+                                                            .setAction('detail')
+                                                            .setEntityId(invoice.id) }}"
+                                                        class="btn btn-outline-primary"
+                                                    >
+                                                        <i class="fa-solid fa-file-invoice me-1"></i>
+                                                        {{ 'Voir la facture'|trans }}
+                                                    </a>
+                                                {% endif %}
+                                            </div>
                                         </td>
-
+                                        {% endif %}
 
                                         <td class="text-end">
-                                            {% if reportDetails is empty %}
+                                            {% if line.members is empty %}
                                                 <span class="text-muted">—</span>
                                             {% else %}
                                                 <button
@@ -441,113 +277,38 @@
                                                     data-bs-target="#{{ modalId }}"
                                                     data-team-detail-template="{{ detailTemplateId }}"
                                                     data-team-detail-title="{{ detailTitle }}"
-                                                    data-team-detail-current-reports="{{ currentPeriodReports|length }}"
-                                                    data-team-detail-retro-reports="{{ retroReports|length }}"
-                                                    data-team-detail-total-reports="{{ reportDetails|length }}"
-                                                    data-team-detail-total-ik="{{ totalIk|number_format(2, ',', ' ') }} €"
+                                                    data-team-detail-current-reports="{{ line.billableMembersCount }}"
+                                                    data-team-detail-total-ik="{{ amountLabel }}"
                                                 >
                                                     {{ 'Voir le détail'|trans }}
                                                     <i class="fa-solid fa-arrow-right ms-1"></i>
                                                 </button>
 
                                                 <template id="{{ detailTemplateId }}">
-                                                    <div
-                                                        class="table-responsive overflow-auto border rounded-3"
-                                                        style="max-height: 65vh;"
-                                                    >
+                                                    <div class="table-responsive overflow-auto border rounded-3" style="max-height: 65vh;">
                                                         <table class="table table-sm align-middle mb-0">
                                                             <thead>
                                                                 <tr>
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary"
-                                                                    >
+                                                                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
                                                                         {{ 'Collaborateur'|trans }}
                                                                     </th>
-
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary"
-                                                                    >
-                                                                        {{ 'Mois concerné'|trans }}
-                                                                    </th>
-
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary"
-                                                                    >
-                                                                        {{ 'Saisi le'|trans }}
-                                                                    </th>
-
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary text-end"
-                                                                    >
-                                                                        {{ 'Trajets'|trans }}
-                                                                    </th>
-
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary text-end"
-                                                                    >
-                                                                        {{ 'Km'|trans }}
-                                                                    </th>
-
-                                                                    <th
-                                                                        scope="col"
-                                                                        class="position-sticky top-0 z-2 bg-body-secondary text-end"
-                                                                    >
-                                                                        {{ 'Montant IK'|trans }}
+                                                                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
+                                                                        {{ 'E-mail'|trans }}
                                                                     </th>
                                                                 </tr>
                                                             </thead>
-
-
                                                             <tbody>
-                                                                {% for reportDetail in reportDetails %}
-                                                                    <tr class="{{ reportDetail.isRetroactive ? 'table-warning' : '' }}">
+                                                                {% for member in line.members %}
+                                                                    <tr>
                                                                         <td>
-                                                                            <strong>
-                                                                                {{ reportDetail.member.firstName }}
-                                                                                {{ reportDetail.member.lastName }}
-                                                                            </strong>
-
-                                                                            {% if reportDetail.isRetroactive %}
-                                                                                <span class="badge bg-warning-subtle text-warning-emphasis fw-normal ms-1">
-                                                                                    {{ 'rétro'|trans }}
+                                                                            <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                                                                            {% if line.frozen %}
+                                                                                <span class="badge bg-body-secondary text-muted fw-normal ms-1" title="{{ 'Décompte figé à l’émission de la facture'|trans }}">
+                                                                                    {{ 'figé'|trans }}
                                                                                 </span>
                                                                             {% endif %}
                                                                         </td>
-
-                                                                        <td class="{{ reportDetail.isRetroactive ? 'text-warning-emphasis' : '' }}">
-                                                                            {% if reportDetail.startDate is not null %}
-                                                                                {{ reportDetail.startDate|format_datetime(
-                                                                                    locale='fr',
-                                                                                    pattern='MMMM yyyy'
-                                                                                ) }}
-                                                                            {% else %}
-                                                                                —
-                                                                            {% endif %}
-                                                                        </td>
-
-                                                                        <td>
-                                                                            {{ reportDetail.createdAt|format_datetime(
-                                                                                locale='fr',
-                                                                                pattern='dd/MM/yyyy'
-                                                                            ) }}
-                                                                        </td>
-
-                                                                        <td class="text-end">
-                                                                            {{ reportDetail.lines }}
-                                                                        </td>
-
-                                                                        <td class="text-end">
-                                                                            {{ reportDetail.km|number_format(0, ',', ' ') }}
-                                                                        </td>
-
-                                                                        <td class="text-end">
-                                                                            {{ reportDetail.total|number_format(2, ',', ' ') }} €
-                                                                        </td>
+                                                                        <td class="text-muted">{{ member.email }}</td>
                                                                     </tr>
                                                                 {% endfor %}
                                                             </tbody>
@@ -564,7 +325,7 @@
 
                     <p class="text-muted mt-2 mb-0">
                         <i class="fa-solid fa-circle-info me-1"></i>
-                        {{ 'Un rapport rétroactif concerne un mois antérieur, mais facturé au mois où il a été saisi.'|trans }}
+                        {{ 'Chaque mois facture les collaborateurs présents dans l’effectif, à terme échu. Une facture émise fige son décompte.'|trans }}
                     </p>
                 </section>
             {% endfor %}
@@ -742,10 +503,6 @@
                     </table>
                 </div>
 
-                <p class="text-muted small mt-3 mb-0">
-                    <i class="fa-solid fa-circle-info me-1"></i>
-                    {{ "Le mois en cours porte la mention « Saisie en cours » pendant que les collaborateurs déclarent leurs trajets."|trans }}
-                </p>
             </section>
         {% endfor %}
     </div>
@@ -764,7 +521,7 @@
                         <h5 id="{{ modalId }}-title" class="modal-title"></h5>
 
                         <span class="text-muted">
-                            {{ 'Détail des rapports facturés'|trans }}
+                            {{ 'Collaborateurs facturés ce mois'|trans }}
                         </span>
                     </div>
 
@@ -783,10 +540,10 @@
 
                 <div class="modal-footer bg-body-tertiary border-top flex-shrink-0 d-block">
                     <div class="row g-2">
-                        <div class="col-6 col-lg-3">
+                        <div class="col-6">
                             <div class="border rounded-3 bg-body p-3 h-100">
                                 <span class="text-muted d-block">
-                                    {{ 'Rapports du mois'|trans }}
+                                    {{ 'Collaborateurs facturables'|trans }}
                                 </span>
 
                                 <strong class="fs-4" data-team-modal-current-reports>
@@ -795,34 +552,10 @@
                             </div>
                         </div>
 
-                        <div class="col-6 col-lg-3">
+                        <div class="col-6">
                             <div class="border rounded-3 bg-body p-3 h-100">
                                 <span class="text-muted d-block">
-                                    {{ 'Rattrapage'|trans }}
-                                </span>
-
-                                <strong class="fs-4 text-warning-emphasis" data-team-modal-retro-reports>
-                                    0
-                                </strong>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-lg-3">
-                            <div class="border rounded-3 bg-body p-3 h-100">
-                                <span class="text-muted d-block">
-                                    {{ 'Total facturé'|trans }}
-                                </span>
-
-                                <strong class="fs-4" data-team-modal-total-reports>
-                                    0
-                                </strong>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-lg-3">
-                            <div class="border rounded-3 bg-body p-3 h-100">
-                                <span class="text-muted d-block">
-                                    {{ 'Montant IK total'|trans }}
+                                    {{ 'Montant HT'|trans }}
                                 </span>
 
                                 <strong class="fs-4" data-team-modal-total-ik>
@@ -833,79 +566,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-
-<div
-    id="{{ actionModalId }}"
-    class="modal fade"
-    tabindex="-1"
-    aria-labelledby="{{ actionModalId }}-title"
-    aria-hidden="true"
->
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content shadow-sm">
-            <form method="post" action="" data-team-action-form>
-                <input type="hidden" name="_token" value="" data-team-action-token-input>
-
-                <input
-                    type="hidden"
-                    name="_redirect"
-                    value="{{ billingReturnUrl }}"
-                >
-
-                <div class="modal-header bg-body-tertiary">
-                    <h5
-                        id="{{ actionModalId }}-title"
-                        class="modal-title"
-                        data-team-action-title
-                    >
-                        {{ 'Confirmation'|trans }}
-                    </h5>
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="{{ 'Fermer'|trans }}"
-                    ></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="d-flex gap-3">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary flex-shrink-0"
-                              style="width: 2.5rem; height: 2.5rem;">
-                            <i class="fa-solid fa-circle-question"></i>
-                        </span>
-
-                        <p class="mb-0" data-team-action-message>
-                            {{ 'Confirmer cette action ?'|trans }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="modal-footer bg-body-tertiary">
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        data-bs-dismiss="modal"
-                    >
-                        {{ 'Retour'|trans }}
-                    </button>
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        data-team-action-submit-button
-                    >
-                        <i class="fa-solid fa-check me-1" data-team-action-submit-icon></i>
-                        <span data-team-action-submit-label>
-                            {{ 'Confirmer'|trans }}
-                        </span>
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 </div>
@@ -954,7 +614,6 @@
             );
 
             const modalElement = component.querySelector('#{{ modalId }}');
-            const actionModalElement = document.getElementById('{{ actionModalId }}');
 
             const showSelectedBillingYear = (selectedYear) => {
                 billingSections.forEach((section) => {
@@ -1056,66 +715,6 @@
             }
 
             showSelectedMainView(requestedMainView === 'billing' ? 'billing' : 'activity');
-
-            if (actionModalElement) {
-                actionModalElement.addEventListener('show.bs.modal', (event) => {
-                    const button = event.relatedTarget;
-
-                    if (!(button instanceof HTMLElement)) {
-                        return;
-                    }
-
-                    const form = actionModalElement.querySelector('[data-team-action-form]');
-                    const tokenInput = actionModalElement.querySelector('[data-team-action-token-input]');
-                    const title = actionModalElement.querySelector('[data-team-action-title]');
-                    const message = actionModalElement.querySelector('[data-team-action-message]');
-                    const submitButton = actionModalElement.querySelector('[data-team-action-submit-button]');
-                    const submitIcon = actionModalElement.querySelector('[data-team-action-submit-icon]');
-                    const submitLabel = actionModalElement.querySelector('[data-team-action-submit-label]');
-
-                    if (form instanceof HTMLFormElement) {
-                        form.action = button.dataset.teamActionUrl ?? '';
-                    }
-
-                    if (tokenInput instanceof HTMLInputElement) {
-                        tokenInput.value = button.dataset.teamActionToken ?? '';
-                    }
-
-                    if (title) {
-                        title.textContent = button.dataset.teamActionTitle ?? '{{ 'Confirmation'|trans|e('js') }}';
-                    }
-
-                    if (message) {
-                        message.textContent = button.dataset.teamActionMessage ?? '{{ 'Confirmer cette action ?'|trans|e('js') }}';
-                    }
-
-                    if (submitButton instanceof HTMLButtonElement) {
-                        submitButton.className = 'btn ' + (button.dataset.teamActionSubmitClass ?? 'btn-primary');
-                        submitButton.disabled = false;
-                    }
-
-                    if (submitIcon) {
-                        submitIcon.className = (button.dataset.teamActionSubmitIcon ?? 'fa-solid fa-check') + ' me-1';
-                    }
-
-                    if (submitLabel) {
-                        submitLabel.textContent = button.dataset.teamActionSubmitLabel ?? '{{ 'Confirmer'|trans|e('js') }}';
-                    }
-                });
-
-                actionModalElement.addEventListener('submit', (event) => {
-                    const submitButton = actionModalElement.querySelector('[data-team-action-submit-button]');
-                    const submitLabel = actionModalElement.querySelector('[data-team-action-submit-label]');
-
-                    if (submitButton instanceof HTMLButtonElement) {
-                        submitButton.disabled = true;
-                    }
-
-                    if (submitLabel) {
-                        submitLabel.textContent = '{{ 'Traitement...'|trans|e('js') }}';
-                    }
-                });
-            }
 
             if (!modalElement) {
                 return;

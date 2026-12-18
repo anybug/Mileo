@@ -22,12 +22,11 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class UserStep3Type extends AbstractType
 {
-    private $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager)
-    {
-        $this->entityManager = $entityManager;
-    }
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager, 
+    )
+    {}
 
     private $scaleHelp = "Ce barème sera utilisé pour estimer les indemnités en temps réel, il vous sera demandé de le réajuster lors de l'édition du rapport annuel si besoin";
 
@@ -46,8 +45,12 @@ class UserStep3Type extends AbstractType
             ->add('brand', EntityType::class, [
                 'class' => Brand::class,
                 'required' => false,
-                'label_attr' => ['class' => 'required'],
-                'attr' => ['data-placeholder' => " ", 'class' => 'vehicule_brand', 'data-ea-widget' => "ea-autocomplete", 'required' => 'required']
+                'attr' => ['class' => 'vehicule_brand', 'disabled' => 'disabled'],
+                'query_builder' => function (EntityRepository $er) {
+                    return $er->createQueryBuilder('v')
+                        ->orderBy('v.name', 'ASC');
+                    },
+                'label_attr' => ['class' => 'required']
             ])
             
             ->add('model')
@@ -74,20 +77,34 @@ class UserStep3Type extends AbstractType
         $formModifierType = function (FormInterface $form, $type = null) 
         {
             if($type !== null){
+                $form->add('brand', EntityType::class, [
+                    'class' => Brand::class,
+                    'required' => false, 
+                    'label_attr' => ['class' => 'required'],
+                    'query_builder' => function (EntityRepository $er) use ($type) {
+                        return $er->createQueryBuilder('v')
+                            ->andWhere('v.type = (:type)')
+                            ->setParameter('type', $type)
+                            ->orderBy('v.name', 'ASC');
+                        },
+                    'attr' => ['class' => 'vehicule_brand']
+                ]);
+
                 $form->add('power', EntityType::class, [
                     'required' => true,
                     'class' => Power::class,
                     'query_builder' => function (EntityRepository $er) use($type){
                         return $er->createQueryBuilder('p')
                             ->andWhere('p.type = (:type)')
-                            ->setParameter('type', $type);
+                            ->setParameter('type', $type)
+                            ;
                         },
                     'attr' => ['class' => 'vehicule_power', 'data-ea-widget' => 'ea-autocomplete']
                 ]);
             }
         };
 
-        $formModifierPower = function (FormInterface $form, Power $power = null) 
+        $formModifierPower = function (FormInterface $form, ?Power $power) 
         {
             if($power !== null){
                 $scales = $power->getScales();  
@@ -142,7 +159,8 @@ class UserStep3Type extends AbstractType
     public function configureOptions(OptionsResolver $resolver)
     {
         $resolver->setDefaults([
-            'data_class' => Vehicule::class
+            'data_class' => Vehicule::class,
+            'validation_groups' => ['Default', 'vehicule:save'],
         ]);
     }
 

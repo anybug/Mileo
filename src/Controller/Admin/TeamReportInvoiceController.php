@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\User;
-use App\Enum\InvoiceStatus;
 use App\Service\Billing\TeamReportInvoiceBuilder;
-use App\Service\Billing\TeamReportInvoiceStatusWorkflow;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +28,7 @@ final class TeamReportInvoiceController extends AbstractController
         int $month,
         Request $request,
         TeamReportInvoiceBuilder $invoiceBuilder,
+        AdminUrlGenerator $adminUrlGenerator,
     ): Response {
         $tokenId = $this->getTokenId('Draft', $manager, $year, $month);
 
@@ -39,64 +40,18 @@ final class TeamReportInvoiceController extends AbstractController
 
         $this->addFlash(
             'success',
-            sprintf('La facture brouillon #%s a été créée.', $invoice->getNum()),
+            sprintf('Le brouillon de facture %s a été créé. Vérifiez-le avant de l’envoyer : il sera numéroté à l’émission.', $invoice->getBillingPeriod()),
         );
 
+        // Créer → vérifier → envoyer : le cycle de vie se pilote depuis la facture
         return $this->redirect(
-            $request->request->get('_redirect')
-                ?: $request->headers->get('referer')
-                ?: '/admin'
-        );
-    }
-
-    #[Route(
-        path: '/admin/team/{manager}/reports-invoice/{year}/{month}/{transition}',
-        name: 'admin_team_report_invoice_transition',
-        requirements: [
-            'transition' => 'Sent|Paid|Cancelled',
-        ],
-        methods: ['POST'],
-    )]
-    public function transition(
-        User $manager,
-        int $year,
-        int $month,
-        string $transition,
-        Request $request,
-        TeamReportInvoiceBuilder $invoiceBuilder,
-        TeamReportInvoiceStatusWorkflow $invoiceWorkflow,
-    ): Response {
-        $tokenId = $this->getTokenId($transition, $manager, $year, $month);
-
-        if (!$this->isCsrfTokenValid($tokenId, $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $invoice = $invoiceBuilder->createOrUpdateDraft($manager, $year, $month);
-
-        if ($invoice->getStatusAsString() === $transition) {
-            $this->addFlash('info', 'Cette facture a déjà ce statut.');
-
-            return $this->redirect(
-                $request->request->get('_redirect')
-                    ?: $request->headers->get('referer')
-                    ?: '/admin'
-            );
-        }
-
-        match ($transition) {
-            InvoiceStatus::SENT->value => $invoiceWorkflow->sent($invoice),
-            InvoiceStatus::PAID->value => $invoiceWorkflow->paid($invoice),
-            InvoiceStatus::CANCELLED->value => $invoiceWorkflow->cancelled($invoice),
-            default => throw $this->createNotFoundException(),
-        };
-
-        $this->addFlash('success', 'Le statut de la facture a été mis à jour.');
-
-        return $this->redirect(
-            $request->request->get('_redirect')
-                ?: $request->headers->get('referer')
-                ?: '/admin'
+            $adminUrlGenerator
+                ->unsetAll()
+                ->setDashboard(DashboardController::class)
+                ->setController(InvoiceCrudController::class)
+                ->setAction(Action::DETAIL)
+                ->setEntityId($invoice->getId())
+                ->generateUrl()
         );
     }
 

@@ -16,7 +16,7 @@ class Order
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -24,41 +24,41 @@ class Order
 
     #[ORM\JoinColumn(nullable: true)]
     #[ORM\ManyToOne(targetEntity: Plan::class, inversedBy: 'orders')]
-    private $plan;
+    private ?Plan $plan = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $productName;
+    private ?string $productName = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $productDescription;
+    private ?string $productDescription = null;
 
     #[ORM\Column(type: 'datetime', nullable: true)]
-    private $subscription_end;
+    private ?\DateTimeInterface $subscription_end = null;
 
     #[ORM\Column(type: 'float', nullable: true)]
-    private $vatAmount = 0;
+    private ?float $vatAmount = 0.0;
 
     #[ORM\Column(type: 'float', nullable: true)]
-    private $totalHt;
+    private ?float $totalHt = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $billingName;
+    private ?string $billingName = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $billingAddress;
+    private ?string $billingAddress = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $billingPostcode;
+    private ?string $billingPostcode = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $billingCity;
+    private ?string $billingCity = null;
 
     #[ORM\JoinColumn(nullable: true)]
     #[ORM\OneToOne(targetEntity: Invoice::class, mappedBy: 'order', cascade: ['persist'])]
-    private $invoice;
+    private ?Invoice $invoice = null;
 
     #[ORM\Column(type: 'string')]
-    private $status;
+    private ?string $status = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]

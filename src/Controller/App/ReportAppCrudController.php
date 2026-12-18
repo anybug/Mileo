@@ -507,7 +507,7 @@ class ReportAppCrudController extends AbstractCrudController
                     if(!$this->checkRequiredFields([$action, $copyMode, $destination])){
                         return new JsonResponse(['erreur' => 'Saisie invalide'], 400);
                     }
-                    $previewTrips = $this->tripDuplicator->generatePreviewTrips($report, $action, '', $destination, $copyMode);  
+                    $previewTrips = $this->tripDuplicator->generatePreviewTrips($report, $action, null, $destination, $copyMode);  
                     break; 
                 case 'import_calendar':
                     try {

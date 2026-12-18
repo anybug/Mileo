@@ -9,6 +9,21 @@ parameters:
     app_public_url: '%env(resolve:APP_PUBLIC_URL)%'
     app.maintenance: '%env(bool:APP_MAINTENANCE)%'
 
+    # Facturation : valeurs par défaut de l'émetteur (surchargeables dans .env.local)
+    env(BILLING_COMPANY_NAME): 'Mileo édité par Anybug'
+    env(BILLING_COMPANY_ADDRESS): '8 Rue Beaulieu'
+    env(BILLING_COMPANY_POSTAL_CODE): '17430'
+    env(BILLING_COMPANY_CITY): 'Cabariot'
+    env(BILLING_COMPANY_PHONE): '05 46 89 43 44'
+    env(BILLING_COMPANY_SIREN): '517 653 531'
+    env(BILLING_COMPANY_VAT_NUMBER): 'FR14517653531'
+    env(BILLING_BANK_ACCOUNT_HOLDER): 'ANYBUG - MILEO'
+    env(BILLING_IBAN): ''
+    env(BILLING_BIC): ''
+    env(BILLING_LATE_PAYMENT_RATE): 'trois fois le taux d’intérêt légal'
+    env(BILLING_PAYMENT_TERM_DAYS): '30'
+    env(CONTACT_EMAIL): 'contact@mileo.fr'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -58,6 +73,8 @@ services:
     
     App\EventListener\OrderListener:
         tags:
+            - name: 'doctrine.event_listener'
+              event: 'prePersist'
             - name: 'doctrine.event_listener'
               event: 'postPersist'
             - name: 'doctrine.event_listener'

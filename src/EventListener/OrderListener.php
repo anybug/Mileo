@@ -3,6 +3,7 @@
 namespace App\EventListener;
 
 use App\Entity\Order;
+use App\Entity\User;
 use Doctrine\Persistence\Event\LifecycleEventArgs;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
@@ -10,10 +11,19 @@ use Symfony\Component\Mime\Address;
 
 class OrderListener
 {
-    private $mailer;
-    public function __construct(MailerInterface $mailer)
+    public function __construct(
+        private MailerInterface $mailer
+    ) {}
+
+    public function prePersist(LifecycleEventArgs $args): void
     {
-        $this->mailer = $mailer;
+        $entity = $args->getObject();
+
+        if (!$entity instanceof Order) {
+            return;
+        }
+
+        $this->syncUserAddressFromOrder($entity);
     }
 
     public function postPersist(LifecycleEventArgs $args): void
@@ -25,6 +35,7 @@ class OrderListener
             if ($entity->getStatus() == Order::STATUS_PAID) {
                 $this->mailConfirmation($args);
             }
+
         }
     }
     
@@ -53,6 +64,43 @@ class OrderListener
         ) {
             $this->mailConfirmation($args);
         }
+    }
+
+    /**
+     * Copie l'adresse de facturation de la commande dans le profil utilisateur,
+     * uniquement si le profil n'a encore aucune adresse (les trois champs sont
+     * copiés ensemble pour éviter une adresse incohérente).
+     * Appelé en prePersist : les modifications du User sont prises en compte
+     * par le flush qui suit.
+     */
+    private function syncUserAddressFromOrder(Order $order): void
+    {
+        $user = $order->getUser();
+
+        if (!$user instanceof User) {
+            return;
+        }
+
+        $isBlank = static fn (?string $value): bool => trim((string) $value) === '';
+
+        if (!$isBlank($user->getAddress())
+            || !$isBlank($user->getPostCode())
+            || !$isBlank($user->getCity())
+        ) {
+            return;
+        }
+
+        if ($isBlank($order->getBillingAddress())
+            || $isBlank($order->getBillingPostcode())
+            || $isBlank($order->getBillingCity())
+        ) {
+            return;
+        }
+
+        $user
+            ->setAddress(trim($order->getBillingAddress()))
+            ->setPostCode(trim($order->getBillingPostcode()))
+            ->setCity(trim($order->getBillingCity()));
     }
 
     public function mailConfirmation(LifecycleEventArgs $args): void

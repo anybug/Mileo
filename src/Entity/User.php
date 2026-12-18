@@ -26,42 +26,51 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\Email(message: 'Adresse e-mail non valide')]
-    private $email;
+    private ?string $email = null;
 
     #[ORM\Column(type: 'string', length: 100, nullable: true)]
-    private $resetToken;
+    private ?string $resetToken = null;
 
     #[ORM\Column(type: 'datetime', nullable: true)]
-    private $last_login;
+    private ?\DateTimeInterface $last_login = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\Regex(pattern: '/^\S*(?=\S{7,})(?=\S*[a-z])(?=\S*[A-Z])(?=\S*[\d])\S*$/', message: 'Merci de saisir un mot de passe plus sécurisé')]
-    private $password;
+    private ?string $password = null;
 
     #[Assert\Regex(pattern: '/^\S*(?=\S{7,})(?=\S*[a-z])(?=\S*[A-Z])(?=\S*[\d])\S*$/', message: 'Merci de saisir un mot de passe plus sécurisé')]
-    private $plainPassword;
+    private ?string $plainPassword = null;
     
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $google_id;
+    private ?string $google_id = null;
 
     #[ORM\Column(type: 'string', length: 20)]
     private string $authProvider = 'local'; 
 
     #[Assert\EqualTo(propertyPath: 'password', message: 'Les mots de passe ne correspondent pas')]
-    public $confirm_password;
+    public ?string $confirm_password = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $first_name;
+    private ?string $first_name = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $last_name;
+    private ?string $last_name = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $address = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $post_code = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $city = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private $company;
+    private ?string $company = null;
 
     #[ORM\Column(length: 14, nullable: true)]
     #[Assert\Regex(
@@ -71,7 +80,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $siret = null;
 
     #[ORM\Column(type: 'string', length: 20, nullable: true)]
-    private $balanceStartPeriod;
+    private ?string $balanceStartPeriod = null;
 
     #[ORM\Column(type: 'json')]
     private array $roles = [];
@@ -85,29 +94,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $workforceEntryDate = null;
 
-    public $captcha;
+    public mixed $captcha = null;
 
     #[ORM\OneToMany(targetEntity: Vehicule::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private $vehicules;
+    private Collection $vehicules;
 
     #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private $reports;
+    private Collection $reports;
 
     #[ORM\OneToOne(targetEntity: Subscription::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private $subscription;
+    private ?Subscription $subscription = null;
 
     #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: false)]
-    private $orders;
+    private Collection $orders;
 
     #[ORM\OneToMany(targetEntity: UserAddress::class, mappedBy: 'user', orphanRemoval: true, cascade: ['persist', 'remove'])]
-    private $userAddresses;
+    private Collection $userAddresses;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: "members")]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?self $managedBy = null;
 
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'managedBy')]
-    private $members;
+    private Collection $members;
 
     #[ORM\Column(type: 'string', length: 64, nullable: true)]
     private ?string $deleteToken = null;
@@ -1068,27 +1077,83 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     ): static {
         $this->workforceExitDate = $workforceExitDate;
 
+        /*
+         * Invariant du domaine : sortir de l'effectif coupe l'accès.
+         * La dépendance est à sens unique (couper l'accès ne sort pas
+         * de l'effectif), donc elle ne vit QUE ici.
+         */
+        $this->active = false;
+
         return $this;
     }
 
+    /**
+     * Date d'entrée dans l'effectif à retenir pour les bornes de période :
+     * la date saisie si elle existe, sinon la date de création de la fiche
+     * (fallback : une fiche ne peut pas exister avant que la personne soit
+     * saisissable). Normalisée à minuit.
+     */
+    public function getWorkforceEntryReference(): ?\DateTimeImmutable
+    {
+        $entry = $this->workforceEntryDate ?? $this->createdAt;
+
+        return $entry instanceof \DateTimeInterface
+            ? \DateTimeImmutable::createFromInterface($entry)->setTime(0, 0)
+            : null;
+    }
+
+    /**
+     * Appartenance à l'effectif à une date donnée.
+     *
+     * Ne dépend PAS de `active` (qui ne gouverne que la connexion) :
+     * la facturation lit les dates d'effectif, l'authentification lit `active`.
+     * Respecte la borne d'entrée (fallback création) et la borne de sortie.
+     */
     public function isInWorkforceAt(
         ?\DateTimeInterface $date = null
     ): bool {
-        if (!$this->active) {
+        $referenceDate = (null !== $date
+            ? \DateTimeImmutable::createFromInterface($date)
+            : new \DateTimeImmutable('today'))->setTime(0, 0);
+
+        $entry = $this->getWorkforceEntryReference();
+
+        if (null !== $entry && $entry > $referenceDate) {
             return false;
         }
 
-        if (null === $this->workforceExitDate) {
-            return true;
+        return null === $this->workforceExitDate
+            || $this->workforceExitDate >= $referenceDate;
+    }
+
+    /**
+     * Le collaborateur est-il facturable pour le mois (année, mois) ?
+     *
+     * Base de facturation du modèle Team : on compte les collaborateurs
+     * présents dans l'effectif au cours du mois. « Toute période entamée
+     * est due » → chevauchement avec le mois, borné par l'entrée et la sortie.
+     * Indépendant de `active`.
+     */
+    public function isBillableForMonth(int $year, int $month): bool
+    {
+        $firstDay = (new \DateTimeImmutable(
+            sprintf('%04d-%02d-01', $year, $month)
+        ))->setTime(0, 0);
+
+        $lastDay = $firstDay
+            ->modify('last day of this month')
+            ->setTime(23, 59, 59);
+
+        $entry = $this->getWorkforceEntryReference();
+
+        // Pas encore entré à la fin du mois → non facturable.
+        if (null !== $entry && $entry > $lastDay) {
+            return false;
         }
 
-        $referenceDate = null !== $date
-            ? \DateTimeImmutable::createFromInterface($date)
-            : new \DateTimeImmutable('today');
-
-        $referenceDate = $referenceDate->setTime(0, 0);
-
-        return $this->workforceExitDate >= $referenceDate;
+        // Entré, et pas sorti avant le début du mois → mois entamé, donc dû.
+        return null === $this->workforceExitDate
+            || $this->workforceExitDate >= $firstDay;
     }
 
     public function isInWorkforce(): bool
@@ -1146,6 +1211,42 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             ->setMaxResults(5);
 
         return $this->reports->matching($criteria);
+    }
+
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?string $address): static
+    {
+        $this->address = $address;
+
+        return $this;
+    }
+
+    public function getPostCode(): ?string
+    {
+        return $this->post_code;
+    }
+
+    public function setPostCode(?string $post_code): static
+    {
+        $this->post_code = $post_code;
+
+        return $this;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function setCity(?string $city): static
+    {
+        $this->city = $city;
+
+        return $this;
     }
 }
 

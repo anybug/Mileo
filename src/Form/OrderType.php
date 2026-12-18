@@ -6,7 +6,7 @@ use App\Entity\Order;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
@@ -31,11 +31,20 @@ class OrderType extends AbstractType
                     'class' => 'form-control-lg',
                 ],
             ])
-            ->add('billingPostcode', IntegerType::class, [
+            ->add('billingPostcode', TextType::class, [
                 'label' => 'Code postal',
                 'required' => true,
                 'attr' => [
                     'class' => 'form-control-lg',
+                    'inputmode' => 'numeric',
+                    'maxlength' => 5,
+                    'pattern' => '[0-9]{5}',
+                ],
+                'constraints' => [
+                    new Regex(
+                        pattern: '/^\d{5}$/',
+                        message: 'Le code postal doit comporter 5 chiffres.',
+                    ),
                 ],
             ])
             ->add('billingCity', null, [
@@ -81,4 +90,4 @@ class OrderType extends AbstractType
             'bool'
         );
     }
-}
+}

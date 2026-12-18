@@ -1,0 +1,82 @@
+{#
+    Facture Team : abonnement mensuel à l'effectif.
+    document.extra : planName, priceTiers, members, adminFloorApplied
+#}
+{% extends 'Billing/Invoice/_content.html.twig' %}
+{% import 'Billing/Invoice/_macros.html.twig' as ui %}
+
+{% block intro %}
+{% set extra = document.extra %}
+<table nobr="true" border="0" cellspacing="0" cellpadding="6">
+    <tr>
+        <td align="center" style="border:1px solid {{ theme.primary }};background-color:{{ theme.primaryLight }};">
+            <span style="color:{{ theme.primary }};font-size:13pt;font-weight:bold;">Abonnement {{ extra.planName }}</span><br>
+            Pilotez les IK de votre équipe et de votre flotte au même endroit.<br>
+            <span style="color:{{ theme.muted }};font-size:8.5pt;">
+                Période facturée : {{ document.periodLabel }} – facturation au nombre de collaborateurs présents dans l’effectif
+            </span>
+            {% if extra.priceTiers is not empty %}
+                <br><br>
+                {% set cellWidth = (100 / extra.priceTiers|length)|round(2, 'floor') %}
+                <table border="0" cellspacing="0" cellpadding="4">
+                    <tr>
+                        <td colspan="{{ extra.priceTiers|length }}" align="left" style="color:{{ theme.primary }};background-color:#FFFFFF;border:1px solid {{ theme.border }};font-weight:bold;">
+                            Grille tarifaire
+                        </td>
+                    </tr>
+                    <tr>
+                        {% for tier in extra.priceTiers %}
+                            <td width="{{ cellWidth }}%" align="center" style="background-color:#FFFFFF;border:1px solid {{ theme.border }};font-size:8pt;">
+                                <strong>{{ tier.label }}</strong><br>
+                                {% if tier.monthlyPrice is null %}
+                                    Sur devis
+                                {% else %}
+                                    {{ ui.money(tier.monthlyPrice) }} HT/mois/<br>collaborateur
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                </table>
+            {% endif %}
+        </td>
+    </tr>
+</table>
+{{ ui.spacer() }}
+{% endblock %}
+
+{% block appendix %}
+{% set extra = document.extra %}
+{# L'annexe démarre sur sa propre page : la liste peut être longue. #}
+<br pagebreak="true">
+<table border="0" cellspacing="0" cellpadding="4">
+    <thead>
+        <tr>
+            <td colspan="3" style="color:{{ theme.primary }};font-size:12pt;font-weight:bold;">
+                Annexe – Collaborateurs facturés ({{ extra.members|length }})
+            </td>
+        </tr>
+        {% if extra.members is not empty %}
+            <tr>
+                <th width="35%" style="color:{{ theme.muted }};border-bottom:1px solid {{ theme.border }};font-weight:bold;">Nom</th>
+                <th width="30%" style="color:{{ theme.muted }};border-bottom:1px solid {{ theme.border }};font-weight:bold;">Prénom</th>
+                <th width="35%" style="color:{{ theme.muted }};border-bottom:1px solid {{ theme.border }};font-weight:bold;">Email</th>
+            </tr>
+        {% endif %}
+    </thead>
+    <tbody>
+        {% for member in extra.members %}
+            <tr nobr="true">
+                <td width="35%" style="border-bottom:0.5px solid {{ theme.border }};font-size:8.5pt;">{{ member.lastName|upper }}</td>
+                <td width="30%" style="border-bottom:0.5px solid {{ theme.border }};font-size:8.5pt;">{{ member.firstName }}</td>
+                <td width="35%" style="border-bottom:0.5px solid {{ theme.border }};font-size:8.5pt;">{{ member.email }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="3" style="color:{{ theme.muted }};font-size:8.5pt;">
+                    Aucun collaborateur dans l’effectif sur la période : seul le forfait administrateur est facturé.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

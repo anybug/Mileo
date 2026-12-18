@@ -14,22 +14,22 @@ class VehiculesReport
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Report::class, inversedBy: 'vehiculesReports')]
-    private $report;
+    private ?Report $report = null;
 
     #[ORM\ManyToOne(targetEntity: Vehicule::class)]
-    private $vehicule;
+    private ?Vehicule $vehicule = null;
     
     #[ORM\ManyToOne(targetEntity: Scale::class)]
-    private $scale;
+    private ?Scale $scale = null;
 
     #[ORM\Column(type: 'integer')]
-    private $km;
+    private ?int $km = null;
 
     #[ORM\Column(type: 'decimal', precision: 8, scale: 2)]
-    private $total;
+    private ?string $total = null;
 
     public function getId(): ?int
     {

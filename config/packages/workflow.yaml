@@ -27,11 +27,6 @@ framework:
                     to: Paid
                     guard: "subject.isTeamReportInvoice()"
 
-                Cancelled:
-                    from:
-                        - Draft
-                    to: Cancelled
-                    guard: "subject.isTeamReportInvoice()"
 
         report_status:
             type: state_machine

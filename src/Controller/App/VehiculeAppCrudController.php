@@ -2,6 +2,7 @@
 
 namespace App\Controller\App;
 
+use App\Entity\Brand;
 use App\Entity\Power;
 use App\Entity\Scale;
 use App\Entity\Vehicule;
@@ -29,6 +30,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Error;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
@@ -57,6 +59,8 @@ class VehiculeAppCrudController extends AbstractCrudController
                     ->setDashboard(DashboardAppController::class)
                     ->generateUrl()
         ;
+
+        $request = $this->adminContextProvider->getContext()?->getRequest();
 
         $pageIndexTitle = 'Mes véhicules<br /><span class="fs-6 fw-normal">Enregistrez ici vos véhicules et définissez le véhicule qui sera utilisé par défaut pour les IK. Si vous avez plusieurs véhicules, vous pourrez en sélectionner un par trajet.</span>';
 
@@ -171,7 +175,14 @@ class VehiculeAppCrudController extends AbstractCrudController
             },
             'attr' => ['class' => 'd-flex align-items-end gap-4']
         ]);
-        yield AssociationField::new('brand','Marque')->setFormTypeOptions(['required' => false, 'attr' => ['data-placeholder' => " ", 'required' => 'required'], 'label_attr' => ['class' => 'required']]);
+        yield AssociationField::new('brand','Marque')->setFormTypeOptions([
+            'required' => false,
+            'attr' => ['class' => 'vehicule_brand', 'disabled' => 'disabled', 'required' => 'required'],
+            'query_builder' => function (EntityRepository $er){
+                return $er->createQueryBuilder('v')
+                    ->orderBy('v.name', 'ASC');
+                },
+        ]);
         yield Field::new('model', 'Modèle');
         yield AssociationField::new('power','Puissance Fiscale')
             ->setFormTypeOptions(['attr' => ['data-placeholder' => " ", 'class' => 'bg-light vehicule_power', 'disabled' => 'disabled'], 'choices' => []]);
@@ -245,26 +256,55 @@ class VehiculeAppCrudController extends AbstractCrudController
 
     public function createNewForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
+        $formOptions->set(
+        'validation_groups',
+            $context->getRequest()->isXmlHttpRequest()
+                ? ['Default']
+                : ['Default', 'vehicule:save']
+        );
+
         $builder = parent::createNewFormBuilder($entityDto, $formOptions, $context);
-        $builder = self::formBuilderModifier($builder, $this->entityManager);
+        $builder = $this->formBuilderModifier($builder, $this->entityManager);
         return $builder->getForm();
     }
 
     public function createEditForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
+        $formOptions->set(
+        'validation_groups',
+            $context->getRequest()->isXmlHttpRequest()
+                ? ['Default']
+                : ['Default', 'vehicule:save']
+        );
+
         $builder = parent::createEditFormBuilder($entityDto, $formOptions, $context);
-        $builder = self::formBuilderModifier($builder, $this->entityManager);
+        $builder = $this->formBuilderModifier($builder, $this->entityManager);
         return $builder->getForm();
     }
 
-    static function formBuilderModifier($builder, $em)
+    private function formBuilderModifier(FormBuilderInterface $builder, EntityManagerInterface $em)
     {
+
         $formModifierType = function (FormInterface $form, $type = null) {
             if($type !== null){
+
+                $form->add('brand', EntityType::class, [
+                    'class' => Brand::class,
+                    'required' => true, 
+                    'label_attr' => ['class' => 'required'],
+                    'query_builder' => function (EntityRepository $er) use ($type) {
+                        return $er->createQueryBuilder('v')
+                            ->andWhere('v.type = (:type)')
+                            ->setParameter('type', $type)
+                            ->orderBy('v.name', 'ASC');
+                        },
+                    'attr' => ['class' => 'vehicule_brand', 'required' => 'required']
+                ]);
+
                 $form->add('power', EntityType::class, [
                     'required' => true,
                     'class' => Power::class,
-                    'query_builder' => function (EntityRepository $er) use($type){
+                    'query_builder' => function (EntityRepository $er) use ($type){
                         return $er->createQueryBuilder('p')
                             ->andWhere('p.type = (:type)')
                             ->setParameter('type', $type);
@@ -274,7 +314,7 @@ class VehiculeAppCrudController extends AbstractCrudController
             }
         };
         
-        $formModifierPower = function (FormInterface $form, Power $power = null) 
+        $formModifierPower = function (FormInterface $form, ?Power $power) 
         {
             if($power !== null){
                 $scales = $power->getLastScale();  

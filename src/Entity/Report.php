@@ -28,28 +28,28 @@ class Report
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'reports')]
-    private $user;
+    private ?User $user = null;
 
-    private $scale;
-
-    #[ORM\Column(type: 'date')]
-    private $start_date;
+    private mixed $scale = null;
 
     #[ORM\Column(type: 'date')]
-    private $end_date;
+    private ?\DateTimeInterface $start_date = null;
+
+    #[ORM\Column(type: 'date')]
+    private ?\DateTimeInterface $end_date = null;
 
     #[ORM\Column(type: 'date', nullable: true)]
-    private $validate_date;
+    private ?\DateTimeInterface $validate_date = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $km;
+    private ?int $km = null;
 
     #[ORM\Column(type: 'decimal', precision: 8, scale: 2, nullable: true)]
-    private $total;
+    private ?string $total = null;
 
     #[ORM\ManyToOne(targetEntity: Invoice::class, inversedBy: 'reports')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -59,16 +59,16 @@ class Report
      * @var Collection
      */
     #[ORM\OneToMany(targetEntity: ReportLine::class, orphanRemoval: true, cascade: ['persist', 'remove'], mappedBy: 'report')]
-    private $lines;
+    private Collection $lines;
 
-    private $year;
-    private $month;
+    private ?\DateTimeInterface $year = null;
+    private ?\DateTimeInterface $month = null;
 
     /**
      * @var Collection
      */
     #[ORM\OneToMany(targetEntity: VehiculesReport::class, orphanRemoval: true, cascade: ['persist', 'remove'], mappedBy: 'report')]
-    private $vehiculesReports;
+    private Collection $vehiculesReports;
 
     #[ORM\Column(enumType: ReportStatus::class, nullable: true)]
     private ?ReportStatus $status = null;

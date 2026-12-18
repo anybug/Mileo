@@ -50,38 +50,6 @@ class AssistantAIType extends AbstractType
                 ]
             ]);
             
-        
-        // Champs dynamiques selon l'action
-        /*$builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($report): void  {
-            $form = $event->getForm();
-            $data = $event->getData();
-
-            // Par défaut, aucun champ supplémentaire
-            $form->add('source_week', ChoiceType::class, [
-                'label' => 'Semaine source',
-                'choices' => [],
-                'required' => false,
-                'mapped' => false,
-                'placeholder' => 'Sélectionnez une semaine',
-                'attr' => ['class' => 'd-none'],
-            ]);
-            $form->add('trip_id', ChoiceType::class, [
-                'label' => 'Trajet source',
-                'choices' => [],
-                'required' => false,
-                'mapped' => false,
-                'placeholder' => 'Sélectionnez un trajet',
-                'attr' => ['class' => 'd-none'],
-            ]);
-            $form->add('destination', ChoiceType::class, [
-                'label' => 'Destination',
-                'choices' => [],
-                'required' => false,
-                'mapped' => false,
-                'placeholder' => 'Sélectionnez une destination',
-                'attr' => ['class' => 'd-none'],
-            ]);
-        });*/
 
         // Mise à jour dynamique des champs en fonction de l'action
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($report, $options) {

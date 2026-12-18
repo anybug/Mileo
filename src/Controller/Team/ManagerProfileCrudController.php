@@ -17,6 +17,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -117,15 +119,46 @@ class ManagerProfileCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield FormField::addColumn(6);
-        yield FormField::addPanel('Informations personnelles')
-            ->setIcon('fa fa fa-id-card')
-        ;
-
+        yield FormField::addFieldset('Coordonnées')->setIcon('fa fa-id-card');
         yield Field::new('first_name')->setFormTypeOptions(['required' => true])->setColumns(6);
         yield Field::new('last_name')->setFormTypeOptions(['required' => true])->setColumns(6);
-        yield Field::new('company');
+
+        yield TextField::new('company');
+        yield TextField::new('siret')->setHelp('Requis par la législation de la facturation électronique');
+        yield TextareaField::new('address')->setNumOfRows(2);
+        yield TextField::new('post_code')->setColumns(4);
+        yield TextField::new('city')->setColumns(8);
+
+        yield FormField::addColumn(6);
+        yield FormField::addFieldset('Identifiants')->setIcon('fa fa-user');
+        if($this->getUser()->getGoogleId())
+        {
+            yield Field::new('email', 'E-mail address')->setFormTypeOptions([
+                'attr' => ['readonly' => true],
+                'mapped' => false,
+                'data' => $this->getUser()->getUserIdentifier(),
+                'help' => 'Vous ne pouvez pas modifier votre adresse e-mail car vous êtes connecté via Google'
+            ]);
+        }else{
+            yield Field::new('email', 'E-mail address');
+        }
+        yield Field::new('plainPassword')
+            ->setFormType(RepeatedType::class)
+            ->setFormTypeOptions([
+                'required' =>  false,
+                'options' => [
+                    'attr' => ['autocomplete' => 'off']
+                ],
+                'type' => PasswordType::class,
+                'first_options' => ['label' => 'Password'],
+                'second_options' => ['label' => 'Password (confirmation)'],
+                'invalid_message' => 'Les mots de passe ne correspondent pas.'
+            ]);
+
+        yield FormField::addFieldset('Paramètres')->setIcon('fa fa-cog');
 
         yield ChoiceField::new('balanceStartPeriod')
+            ->setRequired(true)
             //->setHelp('Modifier votre période fiscale modifie également celle de vos collaborateurs')
             ->setChoices(fn () => [
                 'Janvier' => 'January',
@@ -141,34 +174,5 @@ class ManagerProfileCrudController extends AbstractCrudController
                 'Novembre' => 'November',
                 'Décembre' => 'December',
             ]);
-
-        yield FormField::addColumn(6);
-        yield FormField::addFieldset('Identifiants')->setIcon('fa fa fa-user');
-        if($this->getUser()->getGoogleId())
-        {
-            yield Field::new('email', 'E-mail address')->setFormTypeOptions([
-                'attr' => ['readonly' => true],
-                'mapped' => false,
-                'data' => $this->getUser()->getUserIdentifier(),
-                'help' => 'Vous ne pouvez pas modifier votre adresse e-mail car vous êtes connecté via Google'
-            ]);
-        }else{
-            yield Field::new('email', 'E-mail address');  
-        }
-        yield Field::new('plainPassword')
-            ->setFormType(RepeatedType::class)
-            ->setFormTypeOptions([
-                'required' =>  false,
-                'options' => [
-                    'attr' => ['autocomplete' => 'off']
-                ],
-                'type' => PasswordType::class,
-                'first_options' => ['label' => 'Password'],
-                'second_options' => ['label' => 'Password (confirmation)'],
-                'invalid_message' => 'Les mots de passe ne correspondent pas.'
-            ]);
-
-
-        
     }
 }

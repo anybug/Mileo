@@ -28,6 +28,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository as EasyAdminEntityRep;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -141,7 +143,7 @@ class UserAppCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield FormField::addColumn(6);
-        yield FormField::addFieldset('Informations personnelles')->setIcon('fa fa fa-id-card');
+        yield FormField::addFieldset('Coordonnées')->setIcon('fa fa-id-card');
         yield Field::new('first_name')
             ->setFormTypeOptions([
                 'required' => true,
@@ -152,19 +154,15 @@ class UserAppCrudController extends AbstractCrudController
                 'required' => true,
             ])
             ->setColumns(6);
-        yield Field::new('company')
-            ;
-        yield ChoiceField::new('balanceStartPeriod')
-            
-            ->setChoices(function (){
-                return ['Janvier' => 'January','Février' => 'February','Mars' => 'March','Avril' => 'April','Mai' => "May",'Juin' => 'June','Juillet' => 'July','Août' => 'August','Septembre' => 'September','Octobre' => "October",'Novembre' => 'November','Décembre' => "December"];}
-            )
-            ->setRequired(true)
-            ->setHelp($this->getUser()->getReports() ? 'Attention: vous avez déjà créé des rapports ! Les calculs étant basés sur une année fiscale, modifier la période rendra le montant des rapports annuels passés invalide.' : '')
-            ;
+
+        yield TextField::new('company');
+        yield TextField::new('siret')->setHelp('Requis par la législation de la facturation électronique');
+        yield TextareaField::new('address')->setNumOfRows(2);     
+        yield TextField::new('post_code')->setColumns(4); 
+        yield TextField::new('city')->setColumns(8);     
 
         yield FormField::addColumn(6);
-        yield FormField::addFieldset('Identifiants')->setIcon('fa fa fa-user');
+        yield FormField::addFieldset('Identifiants')->setIcon('fa fa-user');
         if($this->getUser()->getGoogleId())
         {
             yield Field::new('email', 'E-mail address')->setFormTypeOptions([
@@ -187,7 +185,22 @@ class UserAppCrudController extends AbstractCrudController
                 'first_options' => ['label' => 'Password'],
                 'second_options' => ['label' => 'Password (confirmation)'],
                 'invalid_message' => 'Les mots de passe ne correspondent pas.'
-            ]); 
+            ]);     
+
+        
+        yield FormField::addFieldset('Paramètres')->setIcon('fa fa-cog');    
+        
+
+        yield ChoiceField::new('balanceStartPeriod')
+            ->setChoices(function (){
+                return ['Janvier' => 'January','Février' => 'February','Mars' => 'March','Avril' => 'April','Mai' => "May",'Juin' => 'June','Juillet' => 'July','Août' => 'August','Septembre' => 'September','Octobre' => "October",'Novembre' => 'November','Décembre' => "December"];}
+            )
+            ->setRequired(true)
+            ->setHelp($this->getUser()->getReports() ? 'Attention: vous avez déjà créé des rapports ! Les calculs étant basés sur une année fiscale, modifier la période rendra le montant des rapports annuels passés invalide.' : '')
+        ;
+
+ 
+
     }
     
     public function subscriptionForm(
@@ -210,6 +223,17 @@ class UserAppCrudController extends AbstractCrudController
         $order->setBillingName(
             $user->getCompany() ?? $user->__toString()
         );
+
+        // Pré-remplissage avec l'adresse du profil (synchronisée lors d'une commande précédente)
+        if ($user->getAddress()) {
+            $order->setBillingAddress($user->getAddress());
+        }
+        if ($user->getPostCode()) {
+            $order->setBillingPostcode($user->getPostCode());
+        }
+        if ($user->getCity()) {
+            $order->setBillingCity($user->getCity());
+        }
 
         $order->setUser($user);
         $order->setPlan($plan);
@@ -283,6 +307,8 @@ class UserAppCrudController extends AbstractCrudController
 
             $manager->persist($order);
             $manager->flush();
+
+
 
             return $this->redirectToRoute(
                 'payum_prepare_payment',

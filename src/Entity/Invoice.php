@@ -21,10 +21,14 @@ class Invoice
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private int $id;
+    private ?int $id = null;
 
-    #[ORM\Column(type: 'integer', nullable: true)]
-    private ?int $num;
+    /**
+     * Numéro légal, attribué à l'émission uniquement (voir InvoiceNumberGenerator) :
+     * null pour un brouillon. Unique : garantit l'absence de doublon.
+     */
+    #[ORM\Column(type: 'integer', nullable: true, unique: true)]
+    private ?int $num = null;
 
     #[ORM\Column(type: 'string', length: 30, nullable: true)]
     private ?string $type = null;
@@ -51,6 +55,15 @@ class Invoice
     #[ORM\Column(type: 'float', nullable: true)]
     private ?float $totalTtc = null;
 
+    /**
+     * Date de facture (date d'émission légale, imprimée sur la facture).
+     * Figée à l'émission : paiement pour une commande Pro, passage à « Envoyée »
+     * pour une facture Team. Distincte de sentAt (envoi de l'e-mail).
+     * null tant que la facture n'est pas émise (brouillon).
+     */
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $issuedAt = null;
+
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $sentAt = null;
 
@@ -65,10 +78,39 @@ class Invoice
 
     #[ORM\JoinColumn(nullable: true)]
     #[ORM\OneToOne(targetEntity: Order::class, inversedBy: 'invoice')]
-    private $order;
+    private ?Order $order = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $modificationReason = null;
+
+    /**
+     * Nombre réel de collaborateurs facturables figé à l'émission (hors plancher).
+     * null tant que la facture est en brouillon : le montant est alors recalculé
+     * en direct depuis l'effectif. Figé = la facture devient insensible aux
+     * modifications ultérieures des dates d'effectif.
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $billedMembersCount = null;
+
+    /**
+     * Liste nominative des collaborateurs comptés, figée à l'émission.
+     * Volontairement en JSON plat (pas de relation) pour rester auditable même
+     * si une fiche est modifiée ou supprimée par la suite.
+     *
+     * @var list<array{id:int|null, firstName:string, lastName:string, email:string}>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $billedMembersSnapshot = null;
+
+    /**
+     * Identité et adresse de facturation du client, figées à l'émission
+     * (mention obligatoire : la facture ne doit pas évoluer si le profil change).
+     * null tant que la facture est en brouillon : lecture en direct du profil.
+     *
+     * @var array<string, string>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $buyerSnapshot = null;
 
     public function __construct()
     {
@@ -237,6 +279,18 @@ class Invoice
         return $this;
     }
 
+    public function getIssuedAt(): ?\DateTimeImmutable
+    {
+        return $this->issuedAt;
+    }
+
+    public function setIssuedAt(?\DateTimeImmutable $issuedAt): self
+    {
+        $this->issuedAt = $issuedAt?->setTime(0, 0);
+
+        return $this;
+    }
+
     public function getSentAt(): ?\DateTimeImmutable
     {
         return $this->sentAt;
@@ -337,6 +391,70 @@ class Invoice
         $this->modificationReason = $modificationReason;
 
         return $this;
+    }
+
+    public function getBilledMembersCount(): ?int
+    {
+        return $this->billedMembersCount;
+    }
+
+    public function setBilledMembersCount(?int $billedMembersCount): self
+    {
+        $this->billedMembersCount = $billedMembersCount;
+
+        return $this;
+    }
+
+    /**
+     * @return list<array{id:int|null, firstName:string, lastName:string, email:string}>|null
+     */
+    public function getBilledMembersSnapshot(): ?array
+    {
+        return $this->billedMembersSnapshot;
+    }
+
+    /**
+     * @param list<array{id:int|null, firstName:string, lastName:string, email:string}>|null $billedMembersSnapshot
+     */
+    public function setBilledMembersSnapshot(?array $billedMembersSnapshot): self
+    {
+        $this->billedMembersSnapshot = $billedMembersSnapshot;
+
+        return $this;
+    }
+
+    /**
+     * Le décompte facturé a-t-il été figé (facture émise) ?
+     */
+    public function hasFrozenBilledMembers(): bool
+    {
+        return $this->billedMembersCount !== null;
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    public function getBuyerSnapshot(): ?array
+    {
+        return $this->buyerSnapshot;
+    }
+
+    /**
+     * @param array<string, string>|null $buyerSnapshot
+     */
+    public function setBuyerSnapshot(?array $buyerSnapshot): self
+    {
+        $this->buyerSnapshot = $buyerSnapshot;
+
+        return $this;
+    }
+
+    /**
+     * Les coordonnées du client ont-elles été figées (facture émise) ?
+     */
+    public function hasFrozenBuyer(): bool
+    {
+        return $this->buyerSnapshot !== null;
     }
 
 }

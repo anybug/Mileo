@@ -1,0 +1,18 @@
+{# Pied de page répété sur chaque page : mentions légales de l'émetteur + pagination. #}
+{% set seller = document.seller %}
+<table border="0" cellspacing="0" cellpadding="1" width="100%" style="color:{{ theme.muted }};">
+    <tr>
+        <td colspan="2" align="center" style="border-top:0.5px solid {{ theme.border }};">
+            {{ seller.name }} – {{ seller.address }} – {{ seller.postalCodeAndCity }}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            Email : {{ seller.email }} – SIREN : {{ seller.siren }} – TVA : {{ seller.vatNumber }}
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" style="font-style:italic;font-size:8pt;">Copyright Mileo {{ 'now'|date('Y') }}</td>
+        <td width="50%" align="right" style="font-style:italic;font-size:8pt;">Page {{ pageNumber }}/{{ pageCount }}</td>
+    </tr>
+</table>

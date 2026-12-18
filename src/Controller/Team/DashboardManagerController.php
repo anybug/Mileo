@@ -132,11 +132,11 @@ class DashboardManagerController extends AbstractDashboardController
         yield MenuItem::linkTo(TeamUserCrudController::class, 'Membres', 'fa fa-users')->setBadge($members ? count($members) : null);
         yield MenuItem::linkTo(TeamVehiculeCrudController::class, 'Flotte de véhicules', 'fa fa-car')->setBadge($nbVehicules ? $nbVehicules : null);
         yield MenuItem::linkTo(TeamAddressesCrudController::class, 'Carnet d\'adresses', 'fa fa-map-marker-alt')->setBadge($nbAddresses ? $nbAddresses : null);
-        //retrait temporaire: à revoir et replacer
-        //yield MenuItem::linkToRoute('Summary', 'fa-solid fa-chart-column', 'manager_team_reports'); 
+        yield MenuItem::linkToRoute('Summary', 'fa-solid fa-chart-column', 'manager_team_reports'); 
 
         yield MenuItem::section('Compte');
         yield MenuItem::linkTo(ManagerProfileCrudController::class, 'Profile', 'fa fa-id-card');
+        yield MenuItem::linkTo(TeamInvoiceCrudController::class, 'Factures', 'fa-solid fa-file-invoice');
 
     }
 

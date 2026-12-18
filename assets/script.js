@@ -205,13 +205,23 @@ import TomSelect from 'tom-select';
         });
 
         delegate(document, 'change', '.vehicule_type', async (e, target) => {
-            await requestDependentChange(target, '.vehicule_power', url_vehicule_change_type);
+            await requestDependentChange(
+                target,
+                '.vehicule_brand',
+                url_vehicule_change_type
+            );
 
-            setTimeout(() => {
-                qsa('.vehicule_power').forEach((el) => {
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                });
-            }, 700);
+            await requestDependentChange(
+                target,
+                '.vehicule_power',
+                url_vehicule_change_type
+            );
+
+            const form = target.closest('form');
+
+            form?.querySelector('.vehicule_power')?.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
         });
 
         delegate(document, 'change', '.vehicule_power', (e, target) => {
@@ -490,6 +500,24 @@ import TomSelect from 'tom-select';
                 placeholder: 'Rechercher une adresse favorite',
                 searchField: ['text']
             });
+        });
+    }
+
+    function initVehiculeTomSelect(el) {
+        if (!el || el.tomselect || !el.matches('select')) {
+            return;
+        }
+
+        if (!el.matches('.vehicule_brand')) {
+            return;
+        }
+
+        new TomSelect(el, {
+            create: false,
+            allowEmptyOption: true,
+            maxOptions: null,
+            searchField: ['text'],
+            placeholder: 'Rechercher une marque',
         });
     }
 
@@ -1698,7 +1726,12 @@ import TomSelect from 'tom-select';
         data['Vehicule[type]'] = qs('.vehicule_type:checked')?.value || '';
 
         qsa(classToChange).forEach((el) => {
-            el.value = '';
+            if (el.tomselect) {
+                el.tomselect.clear(true);
+            } else {
+                el.value = '';
+            }
+
             addLoading(el);
         });
 
@@ -1706,7 +1739,8 @@ import TomSelect from 'tom-select';
             const html = await fetchText(action, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: toFormUrlEncoded(data)
             });
@@ -1729,13 +1763,28 @@ import TomSelect from 'tom-select';
         const newField = doc.querySelector(classToChange);
         const currentField = document.querySelector(classToChange);
 
-        if (!newField || !currentField || !newField.parentElement || !currentField.parentElement) {
+        if (!newField || !currentField) {
             return;
         }
 
+        // Détruire l'ancienne instance TomSelect
+        if (currentField.tomselect) {
+            currentField.tomselect.destroy();
+        }
+
+        if (!newField.parentElement || !currentField.parentElement) {
+            return;
+        }
+
+        // Remplacer le champ et son conteneur
         currentField.parentElement.replaceWith(newField.parentElement);
 
+        // Initialiser TomSelect sur le nouveau champ
+        initVehiculeTomSelect(newField);
+
+        // Conserver les fonctionnalités existantes
         initTooltips(document);
+
         waitForGoogleMaps(() => {
             initAutocomplete(document);
         });

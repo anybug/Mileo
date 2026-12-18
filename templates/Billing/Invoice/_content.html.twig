@@ -1,0 +1,190 @@
+{#
+    Structure commune du contenu de toutes les factures Mileo.
+
+    Blocs surchargeables par type de facture :
+      - intro    : présentation de l'offre (entre le client et les lignes)
+      - appendix : annexes (après les modalités de paiement)
+
+    Variables : document (InvoiceDocument), theme (couleurs).
+#}
+{% import 'Billing/Invoice/_macros.html.twig' as ui %}
+{% set seller = document.seller %}
+{% set buyer = document.buyer %}
+{% set payment = document.payment %}
+
+{# --- Émetteur & informations de facturation --------------------------- #}
+{% block parties %}
+<table border="0" cellspacing="0" cellpadding="7">
+    <tr>
+        <td width="48%" style="border:1px solid {{ theme.border }};background-color:{{ theme.background }};">
+            {{ ui.box_title('ÉMETTEUR', theme) }}
+            <strong>{{ seller.name }}</strong><br>
+            {{ seller.address }}<br>
+            {{ seller.postalCodeAndCity }}<br>
+            {% if seller.phone %}Tél. : {{ seller.phone }}<br>{% endif %}
+            {% if seller.email %}Email : {{ seller.email }}<br>{% endif %}
+            {% if seller.siren %}SIREN : {{ seller.siren }}<br>{% endif %}
+            {% if seller.vatNumber %}TVA intracommunautaire : {{ seller.vatNumber }}{% endif %}
+        </td>
+        <td width="4%"></td>
+        <td width="48%" style="border:1px solid {{ theme.primary }};background-color:{{ theme.primaryLight }};">
+            {{ ui.box_title('INFORMATIONS DE FACTURATION', theme) }}
+            <table border="0" cellspacing="0" cellpadding="2">
+                <tr>
+                    <td width="47%">Facture n°</td>
+                    <td width="53%" align="right"><strong>{{ document.number }}</strong></td>
+                </tr>
+                <tr>
+                    <td width="47%">Date d’émission</td>
+                    <td width="53%" align="right"><strong>{{ document.issueDate|date('d/m/Y') }}</strong></td>
+                </tr>
+                {% if payment.settled %}
+                    <tr>
+                        <td width="47%">Réglée le</td>
+                        <td width="53%" align="right"><strong>{{ payment.settledAt|date('d/m/Y') }}</strong></td>
+                    </tr>
+                {% elseif payment.dueDate %}
+                    <tr>
+                        <td width="47%">Date d’échéance</td>
+                        <td width="53%" align="right"><strong>{{ payment.dueDate|date('d/m/Y') }}</strong></td>
+                    </tr>
+                {% endif %}
+                {% if document.periodLabel %}
+                    <tr>
+                        <td width="47%">Période facturée</td>
+                        <td width="53%" align="right"><strong>{{ document.periodLabel }}</strong></td>
+                    </tr>
+                {% endif %}
+            </table>
+        </td>
+    </tr>
+</table>
+{{ ui.spacer() }}
+{% endblock %}
+
+{# --- Client -------------------------------------------------------------- #}
+{% block buyer %}
+<table border="0" cellspacing="0" cellpadding="7">
+    <tr>
+        <td style="border:1px solid {{ theme.border }};background-color:#FFFFFF;">
+            {{ ui.box_title('FACTURÉ À', theme) }}
+            <strong style="font-size:11pt;">{{ buyer.name }}</strong><br>
+            {% if buyer.attention %}À l’attention de {{ buyer.attention }}<br>{% endif %}
+            {% if buyer.address %}{{ buyer.address }}<br>{% endif %}
+            {% if buyer.postalCodeAndCity %}{{ buyer.postalCodeAndCity }}<br>{% endif %}
+            {% if buyer.email %}Email : {{ buyer.email }}<br>{% endif %}
+            {% if buyer.siret %}SIRET : {{ buyer.siret }}<br>{% elseif buyer.siren %}SIREN : {{ buyer.siren }}<br>{% endif %}
+            {% if buyer.vatNumber %}TVA intracommunautaire : {{ buyer.vatNumber }}{% endif %}
+        </td>
+    </tr>
+</table>
+{{ ui.spacer() }}
+{% endblock %}
+
+{% block intro %}{% endblock %}
+
+{# --- Lignes ---------------------------------------------------------------- #}
+{% block lines %}
+{% set th = 'color:#FFFFFF;background-color:' ~ theme.primary ~ ';font-weight:bold;' %}
+{% set td = 'border-bottom:1px solid ' ~ theme.border ~ ';' %}
+<table border="0" cellspacing="0" cellpadding="6">
+    <thead>
+        <tr>
+            <th width="36%" style="{{ th }}">Désignation</th>
+            <th width="20%" align="center" style="{{ th }}">Période</th>
+            <th width="10%" align="center" style="{{ th }}">Qté</th>
+            <th width="16%" align="right" style="{{ th }}">PU HT</th>
+            <th width="18%" align="right" style="{{ th }}">Total HT</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for line in document.lines %}
+            <tr nobr="true">
+                <td width="36%" style="{{ td }}">
+                    <strong>{{ line.label }}</strong>
+                    {% if line.description %}<br><span style="color:{{ theme.muted }};font-size:8pt;">{{ line.description }}</span>{% endif %}
+                </td>
+                <td width="20%" align="center" style="{{ td }}">{{ line.periodLabel ?: '—' }}</td>
+                <td width="10%" align="center" style="{{ td }}">{{ ui.quantity(line.quantity) }}</td>
+                <td width="16%" align="right" style="{{ td }}">{{ ui.money(line.unitPriceHt) }}</td>
+                <td width="18%" align="right" style="{{ td }}">{{ ui.money(line.totalHt) }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{{ ui.spacer() }}
+{% endblock %}
+
+{# --- Totaux ---------------------------------------------------------------- #}
+{% block totals %}
+{% set highlight = 'color:' ~ theme.primary ~ ';background-color:' ~ theme.primaryLight ~ ';border-top:1px solid ' ~ theme.primary ~ ';font-size:11pt;font-weight:bold;' %}
+<table nobr="true" border="0" cellspacing="0" cellpadding="5">
+    <tr>
+        <td width="58%"></td>
+        <td width="24%" align="right"><strong>Total HT</strong></td>
+        <td width="18%" align="right"><strong>{{ ui.money(document.totalHt) }}</strong></td>
+    </tr>
+    <tr>
+        <td width="58%"></td>
+        <td width="24%" align="right"><strong>TVA {{ document.vatRate|number_format(document.vatRate == document.vatRate|round ? 0 : 2, ',', ' ') }} %</strong></td>
+        <td width="18%" align="right"><strong>{{ ui.money(document.vatAmount) }}</strong></td>
+    </tr>
+    <tr>
+        <td width="58%"></td>
+        <td width="24%" align="right"><strong>Total TTC</strong></td>
+        <td width="18%" align="right"><strong>{{ ui.money(document.totalTtc) }}</strong></td>
+    </tr>
+    <tr>
+        <td width="58%"></td>
+        <td width="24%" align="right" style="{{ highlight }}">{{ payment.settled ? 'Reste à payer' : 'Net à payer' }}</td>
+        <td width="18%" align="right" style="{{ highlight }}">{{ ui.money(document.amountDue) }}</td>
+    </tr>
+</table>
+{{ ui.spacer() }}
+{% endblock %}
+
+{# --- Modalités de paiement ------------------------------------------------ #}
+{% block payment %}
+{{ ui.spacer(2) }}
+{% set box = 'border:1px solid ' ~ theme.border ~ ';background-color:' ~ theme.background ~ ';font-size:8.5pt;' %}
+<table nobr="true" border="0" cellspacing="0" cellpadding="5">
+    <tr>
+        <td colspan="3" style="color:{{ theme.primary }};font-size:12pt;font-weight:bold;">Modalités de paiement</td>
+    </tr>
+    <tr>
+        <td width="48%" style="border:1px solid {{ theme.primary }};background-color:{{ theme.primaryLight }};font-size:8.5pt;">
+            {% if payment.settled %}
+                <strong style="color:{{ theme.primary }};">Facture acquittée</strong><br><br>
+                <strong>Réglée le :</strong> {{ payment.settledAt|date('d/m/Y') }}<br>
+                <strong>Moyen de paiement :</strong> {{ payment.settledMethod }}<br>
+                <strong>Référence :</strong> {{ payment.reference }}
+            {% else %}
+                <strong style="color:{{ theme.primary }};">Paiement par virement bancaire</strong><br><br>
+                {% if payment.dueDate %}<strong>Date d’échéance :</strong> {{ payment.dueDate|date('d/m/Y') }}<br>{% endif %}
+                {% if payment.termDays %}<strong>Délai de paiement :</strong> {{ payment.termDays }} jours<br>{% endif %}
+                <strong>Référence à indiquer :</strong> {{ payment.reference }}<br>
+                {% if payment.accountHolder %}<strong>Titulaire :</strong> {{ payment.accountHolder }}<br>{% endif %}
+                {% if payment.hasBankDetails %}
+                    {% if payment.iban %}<strong>IBAN :</strong> {{ payment.iban }}<br>{% endif %}
+                    {% if payment.bic %}<strong>BIC :</strong> {{ payment.bic }}{% endif %}
+                {% else %}
+                    <span style="color:{{ theme.muted }};font-size:8pt;">Coordonnées bancaires communiquées séparément.</span>
+                {% endif %}
+            {% endif %}
+        </td>
+        <td width="4%"></td>
+        <td width="48%" style="{{ box }}">
+            <strong>Conditions de règlement</strong><br><br>
+            Escompte pour paiement anticipé : néant.<br><br>
+            {% if not payment.settled %}
+                En cas de retard, des pénalités sont exigibles sans rappel au taux de {{ payment.latePaymentRate }}.<br><br>
+                Indemnité forfaitaire pour frais de recouvrement : <strong>40,00 €</strong>.
+            {% else %}
+                Montant intégralement réglé à la commande.
+            {% endif %}
+        </td>
+    </tr>
+</table>
+{% endblock %}
+
+{% block appendix %}{% endblock %}

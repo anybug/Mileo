@@ -8,9 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use App\Entity\Subscription;
 use App\Repository\PlanRepository;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -27,6 +25,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -81,6 +81,7 @@ class UserTeamCrudController extends AbstractCrudController
             ->innerJoin('entity.subscription', 'subscription')
             ->innerJoin('subscription.plan', 'plan')
             ->andWhere('plan.code = :planCode')
+            ->andWhere('entity.managedBy IS NULL')
             ->setParameter('planCode', PlanCode::TEAM);
     }
 
@@ -110,9 +111,17 @@ class UserTeamCrudController extends AbstractCrudController
             yield IdField::new('id');
             yield Field::new('first_name', 'First name');
             yield Field::new('last_name', 'Last name');
-            yield Field::new('company', 'Company');
+            yield TextField::new('company', 'Company');
             yield EmailField::new('email', 'E-mail address');
             yield BooleanField::new('is_active', 'Profile enabled');
+
+            yield FormField::addFieldset('Coordonnées de facturation')
+                ->setIcon('fa-solid fa-file-invoice');
+
+            yield TextField::new('siret', 'SIRET');
+            yield TextareaField::new('address', 'Address');
+            yield TextField::new('post_code', 'Post Code');
+            yield TextField::new('city', 'City');
 
             yield FormField::addColumn('col-12 col-xl-6');
 
@@ -145,7 +154,12 @@ class UserTeamCrudController extends AbstractCrudController
                 ->setFormTypeOptions(['required' => true])
                 ->setColumns(6);
 
-            yield Field::new('company', 'Company');
+            yield TextField::new('company', 'Company');
+            yield TextField::new('siret', 'SIRET')
+                ->setHelp('Requis par la législation de la facturation électronique');
+            yield TextareaField::new('address', 'Address')->setNumOfRows(2);
+            yield TextField::new('post_code', 'Post Code')->setColumns(4);
+            yield TextField::new('city', 'City')->setColumns(8);
 
             yield ChoiceField::new('balanceStartPeriod', 'Balance start period')
                 ->setColumns('col-12')

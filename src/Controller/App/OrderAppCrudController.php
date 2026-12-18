@@ -3,7 +3,6 @@
 namespace App\Controller\App;
 
 use App\Entity\Order;
-use App\Utils\InvoicePdf;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\QueryBuilder;

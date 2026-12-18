@@ -7,10 +7,17 @@ namespace App\Service\Billing;
 use App\Entity\Invoice;
 use App\Entity\User;
 use App\Enum\InvoiceStatus;
-use App\Service\Billing\TeamReportInvoicePricing;
 use App\Repository\InvoiceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Construit / met à jour la facture BROUILLON Team d'un mois donné.
+ *
+ * Modèle « à l'effectif » : la facture ne s'appuie plus sur les rapports.
+ * Tant qu'elle est en brouillon, le montant est recalculé en direct depuis
+ * l'effectif facturable du mois (via le pricing). Le décompte n'est FIGÉ
+ * qu'à l'émission (voir TeamReportInvoiceStatusWorkflow::sent()).
+ */
 final class TeamReportInvoiceBuilder
 {
     public function __construct(
@@ -36,48 +43,20 @@ final class TeamReportInvoiceBuilder
                 ->setTotalHt(0.0)
                 ->setTotalTtc(0.0);
 
+            // Pas de numéro ici : il n'est attribué qu'à l'émission (numérotation sans trou)
             $this->entityManager->persist($invoice);
             $this->entityManager->flush();
-
-            $invoice->setNum($this->generateInvoiceNumber($invoice, $year, $month));
-
-            $this->entityManager->flush();
         }
 
-        if ($invoice->getNum() === null) {
-            $invoice->setNum($this->generateInvoiceNumber($invoice, $year, $month));
-        }
-
+        // Une facture figée (émise/payée/annulée) n'est plus recalculée :
+        // son décompte est gelé, on renvoie l'état tel quel.
         if ($invoice->getStatus() !== InvoiceStatus::DRAFT) {
             $this->entityManager->flush();
 
             return $invoice;
         }
 
-        foreach ($invoice->getReports()->toArray() as $report) {
-            $invoice->removeReport($report);
-        }
-
-        $periodKey = sprintf('%04d-%02d', $year, $month);
-
-        foreach ($manager->getMembers() as $member) {
-            foreach ($member->getReports() as $report) {
-                if ($report->getCreatedAt() === null) {
-                    continue;
-                }
-
-                if ($report->getCreatedAt()->format('Y-m') !== $periodKey) {
-                    continue;
-                }
-
-                if ($report->getInvoice() !== null && $report->getInvoice() !== $invoice) {
-                    continue;
-                }
-
-                $invoice->addReport($report);
-            }
-        }
-
+        // Brouillon : montant recalculé en direct depuis l'effectif facturable.
         $pricingDetails = $this->pricing->computeForInvoice($invoice);
 
         $invoice
@@ -89,15 +68,5 @@ final class TeamReportInvoiceBuilder
         $this->entityManager->flush();
 
         return $invoice;
-    }
-
-    private function generateInvoiceNumber(Invoice $invoice, int $year, int $month): int
-    {
-        return (int) sprintf(
-            '%02d%02d%05d',
-            $year % 100,
-            $month,
-            $invoice->getId(),
-        );
     }
 }

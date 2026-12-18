@@ -129,7 +129,7 @@ class DashboardAppController extends AbstractDashboardController
 
             $form->handleRequest($request);
 
-            if ($form->isSubmitted() && $form->isValid()) {
+            if (!$request->isXmlHttpRequest() && $form->isSubmitted() && $form->isValid()) {
                 $data = $form->getData();
 
                 if ($data instanceof Vehicule) {

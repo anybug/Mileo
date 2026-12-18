@@ -17,43 +17,43 @@ class Vehicule
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'vehicules')]
-    private $user;
+    private ?User $user = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: Brand::class, inversedBy: 'vehicules')]
-    #[Assert\NotBlank]
-    private $brand;
+    #[Assert\NotBlank(groups: ['vehicule:save'])]
+    private ?Brand $brand = null;
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: Power::class, inversedBy: 'vehicules')]
-    private $power;
+    private ?Power $power = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\NotBlank]
-    private $type;
+    private ?string $type = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     #[Assert\NotBlank]
-    private $model;
+    private ?string $model = null;
 
     #[ORM\Column(type: 'boolean', nullable: true)]
-    private $is_default;
+    private ?bool $is_default = null;
 
     #[ORM\JoinColumn(nullable: false)]
-    #[ORM\ManyToOne(targetEntity: Scale::class, inversedBy: 'reportlines')]
-    private $scale;
+    #[ORM\ManyToOne(targetEntity: Scale::class)]
+    private ?Scale $scale = null;
     
     #[ORM\OneToMany(targetEntity: ReportLine::class, mappedBy: 'vehicule', cascade: ['remove'])]
-    private $reportlines;
+    private Collection $reportlines;
 
     #[ORM\Column(type: 'boolean', nullable: true)]
-    private $is_electric = false;
+    private ?bool $is_electric = false;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $kilometres;
+    private ?int $kilometres = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $registrationDocumentName = null;

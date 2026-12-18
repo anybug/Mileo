@@ -15,6 +15,8 @@ use App\Entity\Subscription;
 use App\Entity\User;
 use App\Enum\InvoiceStatus;
 use App\Enum\PlanCode;
+use App\Service\Billing\Document\InvoiceBuyerFreezer;
+use App\Service\Billing\InvoiceNumberGenerator;
 use App\Service\ReferralCodeGenerator;
 use DateInterval;
 use DateTime;
@@ -71,6 +73,8 @@ class PaymentController extends AbstractController
         EntityManagerInterface $manager,
         ReferralCodeGenerator $referralCodeGenerator,
         MailerInterface $mailer,
+        InvoiceBuyerFreezer $invoiceBuyerFreezer,
+        InvoiceNumberGenerator $invoiceNumberGenerator,
         int $order_id
     )
     {
@@ -247,6 +251,8 @@ class PaymentController extends AbstractController
             $invoice = new Invoice();
             $invoice->setType(Invoice::TYPE_ORDER);
             $invoice->setPaidAt(new \DateTimeImmutable());
+            // Date de facture : date d'émission, c'est-à-dire le paiement
+            $invoice->setIssuedAt(new \DateTimeImmutable('today'));
             $invoice->setStatus(InvoiceStatus::PAID);
 
             $manager->persist($invoice);
@@ -258,6 +264,9 @@ class PaymentController extends AbstractController
             */
             $order->setInvoice($invoice);
             $order->setStatus(Order::STATUS_PAID);
+
+            // Coordonnées client figées sur la facture à l'émission (obligation légale)
+            $invoiceBuyerFreezer->freezeForOrder($invoice, $order);
 
             /*
             * Important :
@@ -290,9 +299,8 @@ class PaymentController extends AbstractController
             */
             $manager->flush();
 
-            /** Invoice number */
-            $num = sprintf("%s%05d",$order->getCreatedAt()->format("ym"), $invoice->getId());
-            $invoice->setNum(intval($num));
+            // Numéro légal : mois de la date de facture + séquence continue (Pro et Team)
+            $invoiceNumberGenerator->assign($invoice);
             $manager->flush();
 
             $url = $adminUrlGenerator

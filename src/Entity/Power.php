@@ -13,19 +13,19 @@ class Power
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $type;
+    private ?string $type = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $name;
+    private ?string $name = null;
 
     #[ORM\OneToMany(targetEntity: Scale::class, mappedBy: 'power')]
-    private $scales;
+    private Collection $scales;
 
     #[ORM\OneToMany(targetEntity: Vehicule::class, mappedBy: 'power')]
-    private $vehicules;
+    private Collection $vehicules;
 
     public function __construct()
     {
