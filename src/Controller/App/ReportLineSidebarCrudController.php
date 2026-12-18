@@ -151,7 +151,7 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         }
 
         $defaultVehicule = $currentUser->getDefaultVehicule();
-        $isFreeUser = !$currentUser->canAddVehicule();
+        $isFreeUser = !$currentUser->hasValidSubscription();
         $addressOwner = $currentUser->getManagedBy() ?? $currentUser;
 
         $defaultUserAddress = $this->entityManager
@@ -496,7 +496,7 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         * Pour un compte gratuit, seul le véhicule par défaut
         * peut être utilisé dans un trajet.
         */
-        if (!$user->canAddVehicule()) {
+        if (!$user->hasValidSubscription()) {
             $defaultVehicule = $user->getDefaultVehicule();
 
             if (

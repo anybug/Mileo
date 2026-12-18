@@ -157,9 +157,23 @@ class ReportAppCrudController extends AbstractCrudController
         FieldCollection $fields,
         FilterCollection $filters
     ): QueryBuilder {
-        return parent::createIndexQueryBuilder($search, $entity, $fields, $filters)
+        $user = $this->getUser();
+
+        $qb = parent::createIndexQueryBuilder($search, $entity, $fields, $filters)
             ->andWhere('entity.user = :user')
-            ->setParameter('user', $this->getUser());
+            ->setParameter('user', $user);
+
+        /*
+         * Version gratuite : historique limité aux deux dernières années.
+         * Le cadenas du filtre n'est qu'un attribut HTML ; la limite réelle
+         * s'applique ici (URL saisie à la main, filtre ignoré…).
+         */
+        if ($user instanceof User && !$user->hasValidSubscription()) {
+            $qb->andWhere('entity.end_date >= :historyLimit')
+                ->setParameter('historyLimit', new \DateTimeImmutable('-2 years'));
+        }
+
+        return $qb;
     }
 
     public function configureCrud(Crud $crud): Crud
@@ -195,7 +209,7 @@ class ReportAppCrudController extends AbstractCrudController
 
         if (
             $user instanceof User
-            && !$user->canAddVehicule()
+            && !$user->hasValidSubscription()
             && $this->hasOlderHistory($user)
         ) {
             $pageIndexTitle .= '<br /><span class="fs-6 fw-light small">
@@ -1239,7 +1253,7 @@ class ReportAppCrudController extends AbstractCrudController
         $currentYear = (int) date('Y');
 
         $isFreeUser = $me instanceof User
-            && !$me->canAddVehicule();
+            && !$me->hasValidSubscription();
 
         $minYear = $isFreeUser
             ? $currentYear - 2
@@ -1819,7 +1833,7 @@ class ReportAppCrudController extends AbstractCrudController
 
     private function hasOlderHistory(User $user): bool
     {
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return false;
         }
 
@@ -1873,7 +1887,7 @@ class ReportAppCrudController extends AbstractCrudController
         /*
         * Compte Pro : pas de limitation historique.
         */
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return true;
         }
 
@@ -1890,7 +1904,7 @@ class ReportAppCrudController extends AbstractCrudController
         User $user,
         Report $report
     ): void {
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return;
         }
 

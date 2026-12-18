@@ -81,7 +81,7 @@ class LineDateFilterType extends AbstractType
         $lockedValues = [];
 
         $historyLimit = new \DateTimeImmutable('-2 years');
-        $isFreeUser = !$user->canAddVehicule();
+        $isFreeUser = !$user->hasValidSubscription();
 
         foreach ($reportLines as $line) {
             $travelDate = $line->getTravelDate();

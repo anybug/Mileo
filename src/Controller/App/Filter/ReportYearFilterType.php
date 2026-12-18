@@ -90,30 +90,57 @@ class ReportYearFilterType extends AbstractType
             ->getRepository(Report::class)
             ->getReportsForUser();
 
-        $choices = [];
-        $lockedValues = [];
-
         /*
          * La version gratuite donne accès aux deux dernières années glissantes.
          */
         $historyLimit = new \DateTimeImmutable('-2 years');
-        $isFreeUser = !$user->canAddVehicule();
+        $isFreeUser = !$user->hasValidSubscription();
+
+        /*
+         * Une seule entrée par période (indexée par sa valeur) : plusieurs
+         * rapports partagent la même période fiscale. Une valeur en double
+         * dans les choix fait basculer Symfony sur des valeurs numériques
+         * (0, 1, 2…), ce qui invalide le filtre soumis et l'annule en silence
+         * (toutes les années s'affichent alors).
+         *
+         * Une période n'est verrouillée que si AUCUN de ses rapports n'est
+         * accessible : celle qui chevauche la limite des 2 ans reste ouverte.
+         *
+         * @var array<string, array{label: string, locked: bool}> $periods
+         */
+        $periods = [];
 
         foreach ($reports as $report) {
             $period = $user->generateBalancePeriodByReport($report);
-
-            $label = $user->getTranslattedBalancePeriod($period);
             $value = $user->getFormattedBalancePeriod($period);
 
             $isLocked = $isFreeUser
                 && $report->getEndDate() instanceof \DateTimeInterface
                 && $report->getEndDate() < $historyLimit;
 
+            if (!isset($periods[$value])) {
+                $periods[$value] = [
+                    'label' => $user->getTranslattedBalancePeriod($period),
+                    'locked' => $isLocked,
+                ];
+
+                continue;
+            }
+
+            $periods[$value]['locked'] = $periods[$value]['locked'] && $isLocked;
+        }
+
+        $choices = [];
+        $lockedValues = [];
+
+        foreach ($periods as $value => $periodData) {
+            $label = $periodData['label'];
+
             /*
              * On ajoute un cadenas dans le libellé pour que la limitation
              * soit visible même si le navigateur colore mal les <option>.
              */
-            if ($isLocked) {
+            if ($periodData['locked']) {
                 $label .= ' 🔒';
                 $lockedValues[] = $value;
             }

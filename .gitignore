@@ -18,6 +18,7 @@ public/.well-known/
 symfony.lock
 composer.lock
 .idea/
+.vscode/
 ###> phpstan/phpstan ###
 phpstan.neon
 ###< phpstan/phpstan ###

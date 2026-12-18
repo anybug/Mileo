@@ -124,7 +124,7 @@ class ReportLineAppCrudController extends AbstractCrudController
 
         if (
             $user instanceof User
-            && !$user->canAddVehicule()
+            && !$user->hasValidSubscription()
             && $this->hasOlderHistory($user)
         ) {
             $pageIndexTitle .= '<br /><span class="fs-6 fw-light small">
@@ -375,7 +375,7 @@ class ReportLineAppCrudController extends AbstractCrudController
         /** @var User $me */
         $me = $this->getCurrentUserOrDeny();
 
-        $isFreeUser = !$me->canAddVehicule();
+        $isFreeUser = !$me->hasValidSubscription();
 
         $minDate = $isFreeUser
             ? $currentDate->modify('-2 years')
@@ -405,7 +405,7 @@ class ReportLineAppCrudController extends AbstractCrudController
         yield DateField::new('travel_date','Date')->setFormat('full')->onlyOnIndex();
         $user = $this->getCurrentUserOrDeny();
         $defaultVehicule = $user->getDefaultVehicule();
-        $isFreeUser = !$user->canAddVehicule();
+        $isFreeUser = !$user->hasValidSubscription();
 
         $renewUrl = 
             $this->adminUrlGenerator
@@ -1131,7 +1131,7 @@ class ReportLineAppCrudController extends AbstractCrudController
         * Pour un compte gratuit, seul le véhicule par défaut
         * peut être utilisé dans un trajet.
         */
-        if (!$user->canAddVehicule()) {
+        if (!$user->hasValidSubscription()) {
             $defaultVehicule = $user->getDefaultVehicule();
 
             if (
@@ -1147,7 +1147,7 @@ class ReportLineAppCrudController extends AbstractCrudController
 
     private function hasOlderHistory(User $user): bool
     {
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return false;
         }
 
@@ -1172,7 +1172,7 @@ class ReportLineAppCrudController extends AbstractCrudController
         User $user,
         ReportLine $reportLine
     ): void {
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return;
         }
 
@@ -1211,7 +1211,7 @@ class ReportLineAppCrudController extends AbstractCrudController
         * Les comptes Pro ne sont pas limités
         * par l'ancienneté.
         */
-        if ($user->canAddVehicule()) {
+        if ($user->hasValidSubscription()) {
             return true;
         }
 
