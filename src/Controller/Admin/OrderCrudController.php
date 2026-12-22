@@ -3,26 +3,17 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Order;
-use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\QueryBuilder;
-use App\Service\Billing\OrderFacturXGenerator;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_ADMIN')]
@@ -49,18 +40,6 @@ class OrderCrudController extends AbstractCrudController
         ;
     }
 
-    public function configureActions(Actions $actions): Actions
-    {
-        $invoice = Action::new('invoice', 'Invoice', 'fa fa-file-invoice')
-            // renders the action as a <a> HTML element
-            ->displayAsLink()
-            ->linkToCrudAction('generateInvoicePdf');
-
-        return $actions
-            ->add(Crud::PAGE_INDEX,$invoice);
-            ;
-    }
-
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
         $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
@@ -84,38 +63,6 @@ class OrderCrudController extends AbstractCrudController
             Field::new('total_ht', 'Total Ht'),
             Field::new('status', 'Status')->onlyOnIndex(),
         ];
-    }
-
-    #[AdminRoute(
-        path: '/invoice/download',
-        name: 'admin_generate_invoice',
-    )]
-    public function generateInvoicePdf(
-        AdminContext $context,
-        OrderFacturXGenerator $facturXGenerator,
-    ): Response {
-        $order = $context->getEntity()->getInstance();
-
-        if (!$order instanceof Order) {
-            throw $this->createNotFoundException(
-                'Commande introuvable.',
-            );
-        }
-
-        if (
-            !$this->isGranted('ROLE_ADMIN')
-            && $this->getUser() !== $order->getUser()
-        ) {
-            throw new AccessDeniedException();
-        }
-
-        $path = $facturXGenerator->generate($order);
-
-        return $this->file(
-            $path,
-            basename($path),
-            ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-        );
     }
 
 }

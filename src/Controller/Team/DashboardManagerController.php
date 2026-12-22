@@ -443,6 +443,7 @@ class DashboardManagerController extends AbstractDashboardController
         return $this->render('Team/Reports/index.html.twig', [
             'members' => $members,
             'years' => $years,
+            'manager' => $manager,
         ]);
     }
 }

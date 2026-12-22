@@ -8,6 +8,9 @@
 {% set activityTabId = componentId ~ '-activity-tab' %}
 {% set showBilling = showBilling|default(false) %}
 {% set manager = manager|default(null) %}
+{# Vue manager (sans onglet Facturation) : effectif facturable affiché dans l'onglet Activité #}
+{% set showActivityBillable = manager is not null and not showBilling %}
+{% import _self as summaryMacros %}
 {% set billingReturnSeparator = '?' in app.request.uri ? '&' : '?' %}
 {% set billingReturnUrl = app.request.uri ~ billingReturnSeparator ~ 'teamMainView=billing' %}
 
@@ -285,35 +288,7 @@
                                                 </button>
 
                                                 <template id="{{ detailTemplateId }}">
-                                                    <div class="table-responsive overflow-auto border rounded-3" style="max-height: 65vh;">
-                                                        <table class="table table-sm align-middle mb-0">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
-                                                                        {{ 'Collaborateur'|trans }}
-                                                                    </th>
-                                                                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
-                                                                        {{ 'E-mail'|trans }}
-                                                                    </th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {% for member in line.members %}
-                                                                    <tr>
-                                                                        <td>
-                                                                            <strong>{{ member.firstName }} {{ member.lastName }}</strong>
-                                                                            {% if line.frozen %}
-                                                                                <span class="badge bg-body-secondary text-muted fw-normal ms-1" title="{{ 'Décompte figé à l’émission de la facture'|trans }}">
-                                                                                    {{ 'figé'|trans }}
-                                                                                </span>
-                                                                            {% endif %}
-                                                                        </td>
-                                                                        <td class="text-muted">{{ member.email }}</td>
-                                                                    </tr>
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
+                                                    {{ summaryMacros.billable_members_table(line) }}
                                                 </template>
                                             {% endif %}
                                         </td>
@@ -363,49 +338,58 @@
             </div>
 
             {% for summaryYear in availableYears %}
-                {% set activeMembersCount = 0 %}
                 {% set activityReportsCount = 0 %}
+                {% set yearTotalKm = 0 %}
+                {% set yearTotalIk = 0 %}
 
                 {% for member in members %}
-                    {% set memberHasActivity = false %}
-
                     {% for report in member.reports %}
                         {% if report.startDate is not null and report.startDate|date('Y') == summaryYear %}
                             {% set activityReportsCount = activityReportsCount + 1 %}
-                            {% set memberHasActivity = true %}
+                            {% set yearTotalKm = yearTotalKm + (report.km|default(0)) %}
+                            {% set yearTotalIk = yearTotalIk + (report.total|default(0)) %}
                         {% endif %}
                     {% endfor %}
-
-                    {% if memberHasActivity %}
-                        {% set activeMembersCount = activeMembersCount + 1 %}
-                    {% endif %}
                 {% endfor %}
 
                 <div
-                    class="col-6 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
-                    data-team-activity-year-summary="{{ summaryYear }}"
-                >
-                    <span class="badge badge-primary fs-6 fw-normal px-3 py-2 w-100">
-                        <i class="fa-solid fa-users me-1"></i>
-                        <strong>{{ activeMembersCount }}</strong>
-                        {{ 'Collaborateurs actifs'|trans }}
-                    </span>
-                </div>
-
-                <div
-                    class="col-6 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
+                    class="col-12 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
                     data-team-activity-year-summary="{{ summaryYear }}"
                 >
                     <span class="badge badge-success fs-6 fw-normal px-3 py-2 w-100">
                         <i class="fa-solid fa-file-lines me-1"></i>
                         <strong>{{ activityReportsCount }}</strong>
-                        {{ 'Rapports concernés'|trans }}
+                        {{ 'Rapports'|trans }}
+                    </span>
+                </div>
+
+                <div
+                    class="col-12 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
+                    data-team-activity-year-summary="{{ summaryYear }}"
+                >
+                    <span class="badge badge-primary fs-6 fw-normal px-3 py-2 w-100">
+                        <i class="fa-solid fa-road me-1"></i>
+                        <strong>{{ yearTotalKm|number_format(0, ',', ' ') }}</strong>
+                        {{ 'km'|trans }}
+                    </span>
+                </div>
+
+                <div
+                    class="col-12 col-sm-auto {{ summaryYear == selectedYear ? '' : 'd-none' }}"
+                    data-team-activity-year-summary="{{ summaryYear }}"
+                >
+                    <span class="badge badge-info fs-6 fw-normal px-3 py-2 w-100">
+                        <i class="fa-solid fa-euro-sign me-1"></i>
+                        <strong>{{ yearTotalIk|number_format(2, ',', ' ') }} €</strong>
+                        {{ 'd’IK'|trans }}
                     </span>
                 </div>
             {% endfor %}
         </div>
 
         {% for year in availableYears %}
+            {% set billableYearSummary = showActivityBillable ? team_billing_summary(manager, year) : null %}
+
             <section
                 class="{{ year == selectedYear ? '' : 'd-none' }}"
                 data-team-activity-year-section="{{ year }}"
@@ -420,10 +404,18 @@
                         style="table-layout: fixed;"
                     >
                         <colgroup>
-                            <col style="width: 30%;">
-                            <col style="width: 26%;">
-                            <col style="width: 22%;">
-                            <col style="width: 22%;">
+                            {% if showActivityBillable %}
+                                <col style="width: 22%;">
+                                <col style="width: 14%;">
+                                <col style="width: 28%;">
+                                <col style="width: 18%;">
+                                <col style="width: 18%;">
+                            {% else %}
+                                <col style="width: 30%;">
+                                <col style="width: 26%;">
+                                <col style="width: 22%;">
+                                <col style="width: 22%;">
+                            {% endif %}
                         </colgroup>
 
                         <thead class="table-light">
@@ -433,8 +425,14 @@
                                 </th>
 
                                 <th scope="col" class="text-end">
-                                    {{ 'Collaborateurs'|trans }}
+                                    {{ 'Rapports'|trans }}
                                 </th>
+
+                                {% if showActivityBillable %}
+                                    <th scope="col" class="text-end">
+                                        {{ 'Collaborateurs actifs'|trans }}
+                                    </th>
+                                {% endif %}
 
                                 <th scope="col" class="text-end">
                                     {{ 'Km totaux'|trans }}
@@ -490,6 +488,37 @@
                                         {{ activeMembersCount }}
                                     </td>
 
+                                    {% if showActivityBillable %}
+                                        {% set billableLine = billableYearSummary.months[month - 1] ?? null %}
+
+                                        <td class="text-end py-3">
+                                            {% if billableLine is null or billableLine.members is empty %}
+                                                <span class="text-muted">{{ billableLine is null ? 0 : billableLine.billableMembersCount }}</span>
+                                            {% else %}
+                                                {% set billableTemplateId = componentId ~ '-activity-billable-' ~ year ~ '-' ~ month %}
+                                                {% set billableWord = billableLine.billableMembersCount > 1 ? 'collaborateurs actifs' : 'collaborateur actif' %}
+
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-link p-0 fw-semibold text-decoration-none"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#{{ modalId }}"
+                                                    data-team-detail-template="{{ billableTemplateId }}"
+                                                    data-team-detail-title="{{ 'Détail — ' ~ (monthDate|date('F')|trans) ~ ' ' ~ year ~ ' · ' ~ billableLine.billableMembersCount ~ ' ' ~ billableWord }}"
+                                                    data-team-detail-current-reports="{{ billableLine.billableMembersCount }}"
+                                                    title="{{ 'Voir la liste'|trans }}"
+                                                >
+                                                    {{ billableLine.billableMembersCount }}
+                                                    <i class="fa-solid fa-list ms-1"></i>
+                                                </button>
+
+                                                <template id="{{ billableTemplateId }}">
+                                                    {{ summaryMacros.billable_members_table(billableLine) }}
+                                                </template>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+
                                     <td class="text-end py-3">
                                         {{ totalKm|number_format(0, ',', ' ') }}
                                     </td>
@@ -521,7 +550,7 @@
                         <h5 id="{{ modalId }}-title" class="modal-title"></h5>
 
                         <span class="text-muted">
-                            {{ 'Collaborateurs facturés ce mois'|trans }}
+                            {{ showBilling ? 'Collaborateurs facturés ce mois'|trans : 'Collaborateurs actifs ce mois'|trans }}
                         </span>
                     </div>
 
@@ -540,10 +569,10 @@
 
                 <div class="modal-footer bg-body-tertiary border-top flex-shrink-0 d-block">
                     <div class="row g-2">
-                        <div class="col-6">
+                        <div class="{{ showBilling ? 'col-6' : 'col-12' }}">
                             <div class="border rounded-3 bg-body p-3 h-100">
                                 <span class="text-muted d-block">
-                                    {{ 'Collaborateurs facturables'|trans }}
+                                    {{ showBilling ? 'Collaborateurs facturables'|trans : 'Collaborateurs actifs'|trans }}
                                 </span>
 
                                 <strong class="fs-4" data-team-modal-current-reports>
@@ -552,6 +581,8 @@
                             </div>
                         </div>
 
+                        {# Montant : réservé à l'onglet Facturation (admin) #}
+                        {% if showBilling %}
                         <div class="col-6">
                             <div class="border rounded-3 bg-body p-3 h-100">
                                 <span class="text-muted d-block">
@@ -563,6 +594,7 @@
                                 </strong>
                             </div>
                         </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -799,3 +831,36 @@
         }
     })();
 </script>
+
+{# Liste des collaborateurs facturables d'un mois (TeamBillingMonthLine), injectée dans la modale #}
+{% macro billable_members_table(line) %}
+    <div class="table-responsive overflow-auto border rounded-3" style="max-height: 65vh;">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
+                        {{ 'Collaborateur'|trans }}
+                    </th>
+                    <th scope="col" class="position-sticky top-0 z-2 bg-body-secondary">
+                        {{ 'E-mail'|trans }}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in line.members %}
+                    <tr>
+                        <td>
+                            <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                            {% if line.frozen %}
+                                <span class="badge bg-body-secondary text-muted fw-normal ms-1" title="{{ 'Décompte figé à l’émission de la facture'|trans }}">
+                                    {{ 'figé'|trans }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted">{{ member.email }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endmacro %}

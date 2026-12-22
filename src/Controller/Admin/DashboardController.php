@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Controller\Admin\ActiveSubscriptionCrudController;
 use App\Controller\Admin\InactiveSubscriptionCrudController;
 use App\Controller\Admin\InvoiceCrudController;
+use App\Controller\Admin\ProInvoiceCrudController;
 use App\Controller\Admin\NewsCrudController;
 use App\Controller\Admin\OrderCrudController;
 use App\Controller\Admin\PlanCrudController;
@@ -126,6 +127,7 @@ class DashboardController extends AbstractDashboardController
 
         yield MenuItem::section('Invoices');
         yield MenuItem::linkTo(InvoiceCrudController::class, 'Team invoices', 'fa-solid fa-file-invoice-dollar');
+        yield MenuItem::linkTo(ProInvoiceCrudController::class, 'Pro invoices', 'fa-solid fa-file-invoice');
        
     }
 

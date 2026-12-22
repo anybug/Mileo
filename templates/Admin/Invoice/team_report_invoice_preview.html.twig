@@ -1,9 +1,10 @@
 {% set invoice = ea.entity.instance %}
 
+{# Contrôleur courant (InvoiceCrudController pour Team, ProInvoiceCrudController pour Pro) : chacun expose previewPdf #}
 {% set pdfUrl = ea_url()
     .unsetAll()
     .setDashboard('App\\Controller\\Admin\\DashboardController')
-    .setController('App\\Controller\\Admin\\InvoiceCrudController')
+    .setController(ea.crud.controllerFqcn)
     .setAction('previewPdf')
     .setEntityId(invoice.id)
     .set('inline', true)
