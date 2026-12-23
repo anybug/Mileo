@@ -457,20 +457,8 @@ parameters:
 			path: src/Controller/App/ReportAppCrudController.php
 
 		-
-			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdf\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Controller/App/ReportAppCrudController.php
-
-		-
 			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdf\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Controller/App/ReportAppCrudController.php
-
-		-
-			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdfPerYear\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Controller/App/ReportAppCrudController.php
 

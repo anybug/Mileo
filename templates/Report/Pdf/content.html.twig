@@ -68,7 +68,12 @@
                     <td width="20%" style="{{ td }}color:{{ theme.muted }};">{{ line.comment|nl2br }}</td>
                     <td width="11%" align="right" style="{{ td }}">{{ line.km }} km</td>
                     <td width="6%" align="center" style="{{ td }}">
-                        <img height="12" src="{{ pdf_image(line.isReturn ? 'img/icons/validated_pdf.png' : 'img/icons/unvalidated_pdf.png') }}">
+                        {# Picto police ZapfDingbats (intégrée à TCPDF) : « 4 » = ✔ #}
+                        {% if line.isReturn %}
+                            <span style="font-family:zapfdingbats;font-size:10pt;color:{{ theme.primary }};">4</span>
+                        {% else %}
+                            <span style="color:{{ theme.muted }};">–</span>
+                        {% endif %}
                     </td>
                     <td width="10%" align="right" style="{{ td }}"><strong>{{ line.kmTotal }} km</strong></td>
                 </tr>
