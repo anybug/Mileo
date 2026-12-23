@@ -1,3 +1,12 @@
+/* =========================================================
+   Couleurs : variables Bootstrap 5.3 avec fallbacks,
+   convention identique au CSS app d'EasyAdmin
+   (ex. var(--bs-danger,#dc3545))
+   ========================================================= */
+
+/* =========================================================
+   Structure du rapport
+   ========================================================= */
 .tm-report-layout {
     display: flex;
     flex-direction: column;
@@ -17,6 +26,27 @@
     max-width: 100%;
 }
 
+/* =========================================================
+   Cartes stats & liste : socle commun factorisé
+   ========================================================= */
+.tm-report-stat-card,
+.tm-report-list-card,
+.tm-trip-row {
+    background: var(--bs-body-bg, #fff);
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    box-shadow: 0 1px 2px rgba(var(--bs-black-rgb, 0, 0, 0), .04);
+}
+
+.tm-report-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 18px;
+    padding: 1.2rem 1.25rem;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
 .tm-report-stats {
     display: flex;
     gap: 1rem;
@@ -29,19 +59,7 @@
     top: auto;
 }
 
-.tm-report-stat-card {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 18px;
-    padding: 1.2rem 1.25rem;
-    box-shadow: 0 1px 2px rgba(16,24,40,.04);
-    flex: 1 1 220px;
-    min-width: 0;
-}
-
+/* Icônes stats : variantes primary / purple / success */
 .tm-report-stat-card__icon {
     width: 48px;
     height: 48px;
@@ -54,42 +72,48 @@
 }
 
 .tm-report-stat-card__icon--blue {
-    background: #eaf2ff;
-    color: #2563eb;
+    background: var(--bs-primary-bg-subtle, #eaf2ff);
+    color: var(--bs-primary-text-emphasis, #2563eb);
 }
 
 .tm-report-stat-card__icon--purple {
-    background: #f3e8ff;
-    color: #9333ea;
+    background: var(--bs-purple-bg-subtle, #f3e8ff);
+    color: var(--bs-purple, #9333ea);
 }
 
 .tm-report-stat-card__icon--green {
-    background: #e8f7ed;
-    color: #16a34a;
+    background: var(--bs-success-bg-subtle, #e8f7ed);
+    color: var(--bs-success-text-emphasis, #16a34a);
+}
+
+.tm-report-stat-card__label,
+.tm-trip-row__topline,
+.tm-trip-row__amount-label,
+.tm-trip-empty {
+    color: var(--bs-secondary-color, #667085);
 }
 
 .tm-report-stat-card__label {
-    color: #667085;
     font-size: .95rem;
     margin-bottom: .2rem;
 }
 
 .tm-report-stat-card__value {
-    color: #111827;
+    color: var(--bs-emphasis-color, #111827);
     font-size: 1.55rem;
     line-height: 1.1;
     font-weight: 800;
 }
 
+/* =========================================================
+   Carte liste des trajets
+   ========================================================= */
 .tm-report-list-card {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    border: 1px solid #e5e7eb;
-    border-radius: 22px;
-    background: #fff;
+    border-radius: 1.375rem; /* 22px */
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(16,24,40,.04);
 }
 
 .tm-report-list-card__header {
@@ -97,25 +121,33 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.75rem 1.75rem;
-    background: #fff;
+    padding: .75rem 1.75rem;
+    background: var(--bs-body-bg, #fff);
+}
+
+.tm-report-list-card__header--batch {
+    flex-wrap: wrap;
+    gap: .75rem;
 }
 
 .tm-report-list-card__title {
     margin: 0 0 .35rem 0;
     font-size: 1.8rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--bs-emphasis-color, #111827);
 }
 
 .field-collection-add-button {
     display: none !important;
 }
 
+/* =========================================================
+   Barre de recherche
+   ========================================================= */
 .tm-trip-list-shell {
     min-width: 0;
     max-width: 100%;
-    background: #fff;
+    background: var(--bs-body-bg, #fff);
     overflow: hidden;
 }
 
@@ -127,8 +159,8 @@
     gap: .75rem;
     align-items: center;
     padding: .5rem 1.25rem;
-    background: #fff;
-    border-bottom: 1px solid #eef2f7;
+    background: var(--bs-body-bg, #fff);
+    border-bottom: 1px solid var(--bs-border-color-translucent, #eef2f7);
 }
 
 .tm-trip-search-bar__field {
@@ -141,32 +173,39 @@
     left: 16px;
     top: 50%;
     transform: translateY(-50%);
-    color: #98a2b3;
+    color: var(--bs-secondary-color, #98a2b3);
     pointer-events: none;
     font-size: .95rem;
 }
 
-.tm-trip-search-input {
+.tm-trip-search-input,
+.tm-trip-search-reset {
     min-height: 42px;
+    border-radius: 12px;
+}
+
+.tm-trip-search-input {
     padding-left: 3.25rem !important;
     padding-right: 1rem;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--bs-border-color, #dee2e6);
     box-shadow: none;
 }
 
 .tm-trip-search-input:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 .2rem rgba(13,110,253,.12);
+    border-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .5);
+    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color, rgba(13, 110, 253, .12));
 }
 
 .tm-trip-search-reset {
-    border-radius: 12px;
-    min-height: 42px;
     padding-inline: 1rem;
     white-space: nowrap;
 }
 
+/* =========================================================
+   Liste déroulante & scrollbar
+   Fond gris clair aligné sur le CSS app EasyAdmin
+   (hover .form-check: #f8f9fa = --bs-tertiary-bg)
+   ========================================================= */
 .tm-trip-list-dropdown {
     min-width: 0;
     max-width: 100%;
@@ -174,7 +213,7 @@
     min-height: 560px;
     overflow-y: auto;
     overflow-x: hidden;
-    background: #f8fafc;
+    background: var(--bs-tertiary-bg, #f8f9fa);
     padding: 12px;
 }
 
@@ -183,25 +222,24 @@
 }
 
 .tm-trip-list-dropdown::-webkit-scrollbar-track {
-    background: #f8fafc;
+    background: var(--bs-tertiary-bg, #f8f9fa);
     border-radius: 999px;
 }
 
 .tm-trip-list-dropdown::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: var(--bs-secondary-bg-subtle, #cbd5e1);
     border-radius: 999px;
 }
 
 .tm-trip-list-dropdown::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: var(--bs-secondary-color, #94a3b8);
 }
 
 .tm-trip-empty {
     padding: 2rem 1.25rem;
     text-align: center;
-    color: #667085;
-    border-top: 1px solid #eef2f7;
-    background: #fff;
+    border-top: 1px solid var(--bs-border-color-translucent, #eef2f7);
+    background: var(--bs-body-bg, #fff);
     border-radius: 14px;
 }
 
@@ -217,23 +255,30 @@
     margin-bottom: 0;
 }
 
+/* =========================================================
+   Ligne de trajet
+   ========================================================= */
 .tm-trip-row {
-    background: #fff;
-    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(16,24,40,.04);
     transition: border-color .2s ease, box-shadow .2s ease;
 }
 
+/* Hover : bordure plus soutenue que --bs-border-color */
 .tm-trip-row:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 6px 18px rgba(16,24,40,.06);
+    border-color: var(--bs-secondary-color-subtle, #cbd5e1);
+    box-shadow: 0 6px 18px rgba(var(--bs-black-rgb, 0, 0, 0), .06);
+}
+
+.tm-trip-item {
+    margin-top: 0.5rem;
 }
 
 .tm-trip-item[data-is-new="1"] .tm-trip-row {
-    border-color: #bfdbfe;
-    box-shadow: 0 0 0 1px rgba(59,130,246,.15);
+    border-color: var(--bs-primary-bg-subtle, #bfdbfe);
+    box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb, 13, 110, 253), .15);
 }
 
 .tm-trip-row__summary {
@@ -242,6 +287,8 @@
     align-items: center;
     gap: 1rem;
     padding: 1rem 1.75rem;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .tm-trip-row__left {
@@ -249,11 +296,6 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: .85rem;
-}
-
-.tm-trip-item{
-    margin-top: 0.5rem;
 }
 
 .tm-trip-row__topline {
@@ -261,7 +303,6 @@
     align-items: center;
     flex-wrap: wrap;
     gap: .65rem;
-    color: #667085;
     font-size: .95rem;
     font-weight: 500;
 }
@@ -273,13 +314,13 @@
     gap: 1rem;
     font-size: .92rem;
     font-weight: 400;
-    color: #111827;
+    color: var(--bs-emphasis-color, #111827);
 }
 
 .tm-trip-row__date {
     display: inline-flex;
     align-items: center;
-    color: #475467;
+    color: var(--bs-body-color, #475467);
 }
 
 .tm-trip-row__route-point {
@@ -305,7 +346,7 @@
 }
 
 .tm-trip-row__arrow {
-    color: #111827;
+    color: var(--bs-emphasis-color, #111827);
     font-size: 2.2rem;
     font-weight: 700;
     line-height: 1;
@@ -317,7 +358,7 @@
 }
 
 .tm-trip-row__dot {
-    color: #000000;
+    color: var(--bs-black, #000);
 }
 
 .tm-trip-row__right {
@@ -335,11 +376,10 @@
 .tm-trip-row__amount {
     font-size: 1.1rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--bs-emphasis-color, #111827);
 }
 
 .tm-trip-row__amount-label {
-    color: #667085;
     font-size: .9rem;
 }
 
@@ -353,26 +393,36 @@
     z-index: 5;
 }
 
+/* Pictos agrandis (Font Awesome par défaut : 1rem) */
+.tm-trip-row__action i {
+    pointer-events: none;
+    font-size: 1.15rem;
+}
+
 .tm-trip-row__action {
     border-radius: 10px;
-    border: 1px solid #d0d5dd;
-    background: #fff;
-    color: #475467;
-    width: 40px;
-    height: 40px;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #475467);
+    width: 44px;
+    height: 44px;
     padding: 0;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
 }
 
-.tm-trip-row__action i {
-    pointer-events: none;
+/* Bouton de suppression : conserver le rouge du text-danger
+   (notre color générique, chargé après Bootstrap, l'écraserait sinon) */
+.tm-trip-row__action.text-danger,
+.tm-trip-row__action.text-danger:hover {
+    color: var(--bs-danger, #dc3545);
 }
 
 .tm-trip-row__action:hover {
-    background: #f9fafb;
-    color: #111827;
+    background: var(--bs-secondary-bg) !important;
+    color: var(--bs-emphasis-color);
+    border: 1px solid var(--bs-border-color) !important;
 }
 
 .tm-trip-row__content {
@@ -384,10 +434,13 @@
     width: 100%;
 }
 
+/* =========================================================
+   Panneau latéral
+   ========================================================= */
 .tm-sidepanel-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, .35);
+    background: rgba(var(--bs-black-rgb, 0, 0, 0), .35);
     opacity: 0;
     visibility: hidden;
     transition: opacity .2s ease, visibility .2s ease;
@@ -405,8 +458,8 @@
     right: 0;
     width: min(720px, 92vw);
     height: 100vh;
-    background: #fff;
-    box-shadow: 0 0 30px rgba(0, 0, 0, .18);
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 0 30px rgba(var(--bs-black-rgb, 0, 0, 0), .18);
     transform: translateX(100%);
     transition: transform .25s ease;
     z-index: 1050;
@@ -424,8 +477,8 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
-    background: #fff;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    background: var(--bs-body-bg, #fff);
 }
 
 .tm-sidepanel__title {
@@ -437,13 +490,17 @@
 .tm-sidepanel__body {
     flex: 1;
     min-height: 0;
-    background: #f8fafc;
+    background: var(--bs-tertiary-bg, #f8f9fa);
 }
 
 body.tm-sidepanel-open {
     overflow: hidden;
 }
 
+/* =========================================================
+   Loader
+   (distinct du .loading du CSS app EasyAdmin : sans background-image)
+   ========================================================= */
 .tm-report-loader {
     position: fixed;
     inset: 0;
@@ -457,7 +514,7 @@ body.tm-sidepanel-open {
 .tm-report-loader__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, .28);
+    background: rgba(var(--bs-black-rgb, 0, 0, 0), .28);
 }
 
 .tm-report-loader__content {
@@ -467,12 +524,13 @@ body.tm-sidepanel-open {
     display: flex;
     align-items: center;
     padding: .75rem 1rem;
-    background: #fff;
+    background: var(--bs-body-bg, #fff);
     border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+    box-shadow: 0 8px 30px rgba(var(--bs-black-rgb, 0, 0, 0), .12);
     font-weight: 500;
 }
 
+/* Spinner inline des compteurs */
 .js-report-stat-lines,
 .js-report-stat-km,
 .js-report-stat-total {
@@ -498,7 +556,7 @@ body.tm-sidepanel-open {
     height: 1rem;
     margin-top: -.5rem;
     margin-left: -.5rem;
-    border: 2px solid #98a2b3;
+    border: 2px solid var(--bs-secondary-color, #98a2b3);
     border-right-color: transparent;
     border-radius: 50%;
     animation: tmStatSpin .7s linear infinite;
@@ -513,7 +571,6 @@ body.tm-sidepanel-open {
 /* =========================================================
    Report edit - responsive readonly trips
    ========================================================= */
-
 #report-lines-readonly,
 #report-lines-readonly * {
     box-sizing: border-box;
@@ -543,25 +600,165 @@ body.tm-sidepanel-open {
     word-break: break-word;
 }
 
-.tm-trip-row__left {
-    flex: 1 1 auto;
-}
-
+/* =========================================================
+   Bouton assistant : variables standard .btn Bootstrap 5.3
+   ========================================================= */
 .btn-assistant {
-    --button-box-shadow: 0 1px 0 0 #1f23280a;
-    --button-bg: linear-gradient(to bottom, white, #f6f8fa);
-    --button-color: #8250df;               /* purple GitHub */
-    --button-icon-color: inherit;
-    --button-border-color: #1f232826;
-    --button-hover-bg: #8250df;
-    --button-hover-color: var(--white);
-    --button-hover-border-color: #1f232826;
-    --button-active-box-shadow: inset 0px 1px 0px 0px #5a32a34d;
-    --button-active-color: var(--white);
-    --button-active-bg: #663cb8;
-    --button-active-border-color: #1f232826;
+    --bs-btn-color: var(--bs-purple, #8250df);
+    --bs-btn-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --bs-btn-border-color: rgba(var(--bs-black-rgb, 0, 0, 0), .15);
+    --bs-btn-box-shadow: 0 1px 0 0 rgba(var(--bs-black-rgb, 0, 0, 0), .04);
+    --bs-btn-hover-color: var(--bs-white, #fff);
+    --bs-btn-hover-bg: var(--bs-purple, #8250df);
+    --bs-btn-hover-border-color: rgba(var(--bs-black-rgb, 0, 0, 0), .15);
+    --bs-btn-active-color: var(--bs-white, #fff);
+    --bs-btn-active-bg: var(--bs-indigo, #663cb8);
+    --bs-btn-active-border-color: rgba(var(--bs-black-rgb, 0, 0, 0), .15);
+    --bs-btn-active-box-shadow: inset 0 1px 0 0 rgba(var(--bs-purple-rgb, 111, 66, 193), .3);
 }
 
+/* =========================================================
+   Actions de sélection intégrées à l'en-tête
+   ========================================================= */
+.tm-trip-list-toolbar__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+.tm-trip-list-toolbar__actions .btn {
+    white-space: nowrap;
+}
+
+.tm-trip-batch-toolbar__select {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color, #64748b);
+    cursor: pointer;
+}
+
+/* =========================================================
+   Cases à cocher personnalisées
+   ========================================================= */
+.tm-trip-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--bs-border-color, #cbd5e1);
+    border-radius: 5px;
+    background-color: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    position: relative;
+    transition: background-color .15s, border-color .15s;
+}
+
+.tm-trip-checkbox:hover {
+    border-color: var(--bs-primary, #0d6efd);
+}
+
+.tm-trip-checkbox:checked,
+.tm-trip-checkbox:indeterminate {
+    background-color: var(--bs-primary, #0d6efd);
+    border-color: var(--bs-primary, #0d6efd);
+}
+
+.tm-trip-checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--bs-white, #fff);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.tm-trip-checkbox:indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 7px;
+    height: 2px;
+    background: var(--bs-white, #fff);
+}
+
+.tm-trip-checkbox:focus-visible {
+    outline: 3px solid var(--bs-focus-ring-color, rgba(13, 110, 253, .22));
+    outline-offset: 2px;
+}
+
+/* Alignement des cases avec les trajets */
+.tm-trip-row__selection {
+    display: flex;
+    flex: 0 0 17px;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    margin-right: 14px;
+    margin-left: 14px;
+}
+
+/* Mettre discrètement en évidence les trajets sélectionnés */
+.tm-trip-item:has(.tm-trip-checkbox:checked) {
+    background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .035);
+}
+
+/* =========================================================
+   Mise en évidence d'un trajet nouvellement créé
+   ========================================================= */
+.tm-trip-item--highlight .tm-trip-row {
+    animation: tm-trip-highlight 3s ease-out forwards;
+}
+
+@keyframes tm-trip-highlight {
+    0%, 25% {
+        background-color: var(--bs-warning-bg-subtle, #fef08a);
+        border-color: var(--bs-warning, #eab308);
+        box-shadow: 0 0 0 3px rgba(var(--bs-warning-rgb, 255, 193, 7), .4);
+    }
+
+    55% {
+        background-color: var(--bs-success-bg-subtle, #d9f99d);
+        border-color: var(--bs-success, #a3e635);
+    }
+
+    100% {
+        background-color: var(--bs-body-bg, #fff);
+        border-color: var(--bs-border-color, #dee2e6);
+        box-shadow: 0 1px 2px rgba(var(--bs-black-rgb, 0, 0, 0), .04);
+    }
+}
+
+/* =========================================================
+   Widget "retour"
+   Le .form-check est déjà display:flex + min-height:1.5rem
+   dans le CSS app EasyAdmin : on n'écrase pas, on complète.
+   ========================================================= */
+.report_is_return-widget .form-widget { padding-top: 0; }
+.report_is_return-widget .form-check { align-items: center; margin-bottom: 0; }
+.report_is_return-widget .form-check .form-check-label { padding-bottom: 0; }
+
+@media (min-width: 576px) {
+    .report_is_return-widget .form-check { margin-top: 1.9rem; }
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
 @media (max-width: 1137px) {
     .tm-report-list-card__header {
         align-items: flex-start;
@@ -629,14 +826,19 @@ body.tm-sidepanel-open {
         padding: 1rem;
     }
 
-    .tm-report-list-card__title {
-        font-size: 1.25rem;
-        margin-bottom: 0;
-    }
-
-    .tm-report-list-card__header .btn{
+    .tm-report-list-card__header .btn {
         width: 100%;
         justify-content: center;
+    }
+
+    /* En-tête batch : conserver l'alignement en ligne sur mobile */
+    .tm-report-list-card__header--batch {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .tm-report-list-card__header--batch .tm-trip-list-toolbar__actions .btn {
+        width: auto;
     }
 
     .tm-trip-search-bar {
@@ -725,8 +927,8 @@ body.tm-sidepanel-open {
     }
 
     .tm-trip-row__action {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
     }
 
     .tm-sidepanel {
@@ -740,6 +942,11 @@ body.tm-sidepanel-open {
         left: .75rem;
         justify-content: center;
     }
+
+    .tm-trip-row__left {
+        gap: .85rem;
+    }
+    
 }
 
 @media (max-width: 575.98px) {
@@ -751,9 +958,18 @@ body.tm-sidepanel-open {
         padding: .85rem;
     }
 
+    .tm-trip-list-toolbar__actions {
+        gap: .4rem;
+    }
+
+    .tm-trip-list-toolbar__actions .btn {
+        font-size: .8rem;
+        padding: .4rem .6rem;
+    }
+
     .tm-trip-list-dropdown {
         padding: .6rem;
-        background: #fff;
+        background: var(--bs-body-bg, #fff);
     }
 
     .tm-trip-row__summary {
@@ -761,7 +977,6 @@ body.tm-sidepanel-open {
     }
 
     .tm-trip-row__topline {
-        flex-direction: column;
         align-items: flex-start;
     }
 
@@ -772,173 +987,8 @@ body.tm-sidepanel-open {
     .tm-trip-search-input {
         padding-left: 2.75rem !important;
     }
-}
 
-.report_is_return-widget .form-widget { padding-top: 0; }
-.report_is_return-widget .form-check { align-items: center; margin-bottom: 0; }
-.report_is_return-widget .form-check .form-check-label { padding-bottom: 0; }
-@media (min-width: 576px) {
-    .report_is_return-widget .form-check { margin-top: 1.9rem; }
-}
-
-/* Actions de sélection intégrées à l'en-tête */
-.tm-report-list-card__header--batch {
-    flex-wrap: wrap;
-    gap: .75rem;
-}
-
-.tm-trip-list-toolbar__actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: .5rem;
-    margin-left: auto;
-}
-
-.tm-trip-list-toolbar__actions .btn {
-    white-space: nowrap;
-}
-
-.tm-trip-batch-toolbar__select {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font-size: .95rem;
-    font-weight: 500;
-    color: #64748b;
-    cursor: pointer;
-}
-
-/* Surcharger la règle mobile qui étire tous les boutons d'en-tête */
-@media (max-width: 767.98px) {
-    .tm-report-list-card__header--batch {
-        flex-direction: row;
-        align-items: center;
-    }
-
-    .tm-report-list-card__header--batch .tm-trip-list-toolbar__actions .btn {
-        width: auto;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .tm-trip-list-toolbar__actions {
-        gap: .4rem;
-    }
-
-    .tm-trip-list-toolbar__actions .btn {
-        font-size: .8rem;
-        padding: .4rem .6rem;
-    }
-}
-
-/* Cases à cocher personnalisées */
-.tm-trip-checkbox {
-    appearance: none;
-    -webkit-appearance: none;
-    display: block;
-    width: 17px;
-    height: 17px;
-    min-width: 17px;
-    margin: 0;
-    padding: 0;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 5px;
-    background-color: #fff;
-    cursor: pointer;
-    position: relative;
-    transition: background-color .15s, border-color .15s;
-}
-
-.tm-trip-checkbox:hover {
-    border-color: var(--bs-primary, #0d6efd);
-}
-
-.tm-trip-checkbox:checked {
-    background-color: var(--bs-primary, #0d6efd);
-    border-color: var(--bs-primary, #0d6efd);
-}
-
-.tm-trip-checkbox:checked::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 2px;
-    width: 4px;
-    height: 8px;
-    border: solid white;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-.tm-trip-checkbox:indeterminate {
-    background-color: var(--bs-primary, #0d6efd);
-    border-color: var(--bs-primary, #0d6efd);
-}
-
-.tm-trip-checkbox:indeterminate::after {
-    content: "";
-    position: absolute;
-    left: 3px;
-    right: 3px;
-    top: 7px;
-    height: 2px;
-    background: #fff;
-}
-
-.tm-trip-checkbox:focus-visible {
-    outline: 3px solid rgba(13, 110, 253, .22);
-    outline-offset: 2px;
-}
-
-/* Alignement des cases avec les trajets */
-.tm-trip-row {
-    display: flex;
-    align-items: center;
-}
-
-.tm-trip-row__selection {
-    display: flex;
-    flex: 0 0 17px;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    margin-right: 14px;
-    margin-left: 14px;
-}
-
-.tm-trip-row__summary {
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-/* Mettre discrètement en évidence les trajets sélectionnés */
-.tm-trip-item:has(.tm-trip-checkbox:checked) {
-    background-color: rgba(13, 110, 253, .035);
-}
-
-/* Mise en évidence d'un trajet nouvellement créé */
-.tm-trip-item--highlight .tm-trip-row {
-    animation: tm-trip-highlight 3s ease-out forwards;
-}
-
-@keyframes tm-trip-highlight {
-    0%, 25% {
-        background-color: #fef08a; /* Jaune vif */
-        border-color: #eab308;
-        box-shadow: 0 0 0 3px rgba(234, 179, 8, .4);
-    }
-
-    55% {
-        background-color: #d9f99d; /* Vert citron clair */
-        border-color: #a3e635;
-    }
-
-    100% {
-        background-color: #fff;
-        border-color: #e5e7eb;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    .tm-trip-row__left {
+        gap: .85rem;
     }
 }

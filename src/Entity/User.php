@@ -82,6 +82,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'string', length: 20, nullable: true)]
     private ?string $balanceStartPeriod = null;
 
+    /** @var list<string> */
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
@@ -96,18 +97,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public mixed $captcha = null;
 
+    /** @var Collection<int, Vehicule> */
     #[ORM\OneToMany(targetEntity: Vehicule::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     private Collection $vehicules;
 
+    /** @var Collection<int, Report> */
     #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     private Collection $reports;
 
     #[ORM\OneToOne(targetEntity: Subscription::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     private ?Subscription $subscription = null;
 
+    /** @var Collection<int, Order> */
     #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: false)]
     private Collection $orders;
 
+    /** @var Collection<int, UserAddress> */
     #[ORM\OneToMany(targetEntity: UserAddress::class, mappedBy: 'user', orphanRemoval: true, cascade: ['persist', 'remove'])]
     private Collection $userAddresses;
 
@@ -115,6 +120,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?self $managedBy = null;
 
+    /** @var Collection<int, User> */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'managedBy')]
     private Collection $members;
 
@@ -154,7 +160,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     const PERIOD_NOVEMBER = 'November';
     const PERIOD_DECEMBER = 'December';
 
-    public static function getBalanceStartPeriods()
+    /**
+     * @return list<string>
+     */
+    public static function getBalanceStartPeriods(): array
     {
         return [
             self::PERIOD_JANUARY,
@@ -280,9 +289,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
+    /**
+     * @param list<string>|null $roles
+     */
     public function setRoles(?array $roles): self
     {
-        $this->roles = $roles;
+        $this->roles = $roles ?? [];
 
         return $this;
     }
@@ -290,7 +302,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function eraseCredentials(){}
 
-    public function getSalt(){}
+    public function getSalt(): ?string
+    {
+        return null;
+    }
 
     public function __toString()
     {
@@ -298,7 +313,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection|Vehicule[]
+     * @return Collection<int, Vehicule>
      */
     public function getVehicules(): Collection
     {
@@ -328,7 +343,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection|Report[]
+     * @return Collection<int, Report>
      */
     public function getReports(): Collection
     {
@@ -358,7 +373,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection|Order[]
+     * @return Collection<int, Order>
      */
     public function getOrders(): Collection
     {
@@ -388,7 +403,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection|UserAddress[]
+     * @return Collection<int, UserAddress>
      */
     public function getUserAddresses(): Collection
     {
@@ -398,6 +413,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->userAddresses->matching($criteria);
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getFormattedUserAddresses(): array
     {
         $addresses = [];
@@ -430,6 +448,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * @return Collection<int, UserAddress>
+     */
     public function getGroupAddresses(): Collection
     {
         $addresses = $this->getManagedBy()->getUserAddresses();
@@ -438,12 +459,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getFormattedGroupAddresses(): array
     {
         return array_merge($this->getFormattedUserAddresses(), $this->getManagedBy()->getFormattedUserAddresses());
     }
 
-    public function getLastReport()
+    public function getLastReport(): Report|false
     {
         //tri par année
         $sort = new Criteria(null, ['validate_date' => Criteria::DESC]);
@@ -468,7 +492,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getDefaultVehicule()
+    public function getDefaultVehicule(): Vehicule|false
     {
         foreach($this->getVehicules() as $v)
         {
@@ -501,6 +525,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $end;
     }
 
+    /**
+     * @return array{start: \DateTimeImmutable, end: \DateTimeImmutable}
+     */
     public function generateBalancePeriodByReport(Report $report): array
     {
         $startMonth = $this->getBalanceStartPeriod(); // ex: 'October'
@@ -523,6 +550,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         ];
     }
 
+    /**
+     * @return array{start: \DateTimeImmutable, end: \DateTimeImmutable}
+     */
     public function getCurrentFiscalPeriod(): ?array
     {
         $startMonth = $this->getBalanceStartPeriod(); // ex: "October"
@@ -544,7 +574,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         ];
     }
 
-    public function getFormattedBalancePeriod($period = [])
+    /**
+     * @param array<string, \DateTimeInterface>|null $period
+     */
+    public function getFormattedBalancePeriod(?array $period = []): string|false
     {
         if($period){
             //$value = $period['startMonth'] ." ".$period['prevYear']." -> ".$period['endMonth']." ".$period['nextYear'];
@@ -555,7 +588,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return false;
     }
 
-    public function getTranslattedBalancePeriod($period = [])
+    /**
+     * @param array<string, \DateTimeInterface>|null $period
+     */
+    public function getTranslattedBalancePeriod(?array $period = []): string|false
     {
         if($period){
             $fmt = new \IntlDateFormatter(
@@ -607,7 +643,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }*/
 
 
-    public function hasCompletedStep2()
+    public function hasCompletedStep2(): bool
     {
         if($this->getLastName() && $this->getFirstName() && $this->getBalanceStartPeriod()){
             return true;
@@ -616,7 +652,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return false;            
     }
     
-    public function hasCompletedStep3()
+    public function hasCompletedStep3(): bool
     {
         if($this->getDefaultVehicule()){
             return true;
@@ -625,7 +661,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return false;            
     }
 
-    public function hasCompletedSetup()
+    public function hasCompletedSetup(): bool
     {
         if($this->hasCompletedStep2() && $this->hasCompletedStep3()) {
             return true;
@@ -641,10 +677,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setSubscription(?Subscription $subscription): self
     {
-        // unset the owning side of the relation if necessary
-        if ($subscription === null && $this->subscription !== null) {
-            $this->subscription->setUser(null);
-        }
+        // Pas de "unset" du côté propriétaire : Subscription::$user est non nullable
+        // (JoinColumn nullable: false), un abonnement ne peut exister sans utilisateur.
 
         // set the owning side of the relation if necessary
         if ($subscription !== null && $subscription->getUser() !== $this) {
@@ -656,7 +690,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function hasValidSubscription()
+    public function hasValidSubscription(): bool
     {
         if($this->getSubscription() && $this->getSubscription()->isValid())
         {
@@ -666,7 +700,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return false;    
     }
 
-    public function hasExpiringSubscription()
+    public function hasExpiringSubscription(): bool
     {
         if($this->getSubscription() && $this->getSubscription()->isWarning())
         {
@@ -790,6 +824,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * @return list<UserAddress>
+     */
     public function getAllFavoriteAddresses(): array
     {
         $all = [];
@@ -865,7 +902,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return trim($s);
     }
 
-    public function getReportForTravelDate(\DateTime $date)
+    public function getReportForTravelDate(\DateTimeInterface $date): ?Report
     {
         foreach ($this->getReports() as $r) {
             if ($r->getStartDate() <= $date && $r->getEndDate() >= $date) {
@@ -985,7 +1022,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->hasValidSubscription();
     }
 
-    public function hasInvoices()
+    public function hasInvoices(): bool
     {
         foreach($this->getOrders() as $order)
         {
@@ -1204,6 +1241,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * @return Collection<int, Report>
+     */
     public function getLastReports(): Collection
     {
         $criteria = Criteria::create()

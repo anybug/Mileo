@@ -3,10 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Controller\App\ReportAppCrudController;
-use App\Controller\App\ReportLineAppCrudController;
-use App\Controller\App\ReportLineSidebarCrudController;
 use App\Entity\Report;
-use App\Entity\ReportLine;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeCrudActionEvent;
@@ -42,15 +39,10 @@ class AppCrudSubscriber implements EventSubscriberInterface
     {
         $context = $event->getAdminContext();
 
-        $controller = $context->getCrud()?->getControllerFqcn();
         $action = $context->getCrud()?->getCurrentAction();
         $entityFqcn = $context->getEntity()?->getFqcn();
 
         if (!$entityFqcn) {
-            return;
-        }
-
-        if ($controller === ReportLineSidebarCrudController::class) {
             return;
         }
 
@@ -59,38 +51,6 @@ class AppCrudSubscriber implements EventSubscriberInterface
         }
 
         $entity = new $entityFqcn();
-
-        if ($entity instanceof ReportLine) {
-            if (!$context->getRequest()->isXmlHttpRequest()) {
-                if (
-                    !$context->getRequest()->query->has('filters')
-                    || (
-                        $context->getRequest()->query->has('filters')
-                        && !$this->guessLinesFromPeriod($context->getRequest()->query->all()['filters'])
-                    )
-                ) {
-                    $filterParams = null;
-
-                    $reportline = $this->entityManager
-                        ->getRepository(ReportLine::class)
-                        ->getLastLineForUser();
-
-                    if ($reportline) {
-                        $filterParams = $reportline->getTravelDate()->format('F/Y');
-                    }
-
-                    if ($filterParams) {
-                        $url = $this->adminUrlGenerator
-                            ->setController(ReportLineAppCrudController::class)
-                            ->setAction(Action::INDEX)
-                            ->set('filters[period][value]', $filterParams)
-                            ->generateUrl();
-
-                        $event->setResponse(new RedirectResponse($url));
-                    }
-                }
-            }
-        }
 
         if ($entity instanceof Report) {
             if (
@@ -122,27 +82,6 @@ class AppCrudSubscriber implements EventSubscriberInterface
                 }
             }
         }
-    }
-
-    private function guessLinesFromPeriod($filters): bool
-    {
-        if (!isset($filters['period']['value']) || empty($filters['period']['value'])) {
-            return false;
-        }
-
-        $period = $filters['period']['value'];
-
-        if (!str_contains($period, '/')) {
-            return false;
-        }
-
-        [$month, $year] = explode('/', $period);
-
-        $report = $this->entityManager
-            ->getRepository(Report::class)
-            ->findByYearAndMonth($year, $month);
-
-        return $report !== null;
     }
 
     private function guessReportsFromPeriod($filters): bool

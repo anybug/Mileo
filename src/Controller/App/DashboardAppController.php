@@ -704,57 +704,6 @@ class DashboardAppController extends AbstractDashboardController
             ->setParameter('user', $user);
     }
 
-    #[Route(
-        path: '/dashboard/vehicules-chart',
-        name: 'app_dashboard_vehicules_chart',
-        methods: ['GET']
-    )]
-    public function vehiculesChart(Request $request): Response
-    {
-        $user = $this->getUser();
-
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $yearSelected = (int) $request->query->get(
-            'yearSelected',
-            (int) date('Y')
-        );
-
-        $vehiculePage = max(
-            1,
-            (int) $request->query->get('vehiculePage', 1)
-        );
-
-        $vehiculeChart = null;
-        $vehiculePagination = null;
-
-        if (count($user->getVehicules()) > 1) {
-            $result = $this->createTripsAndAmountByVehiculeChart(
-                $yearSelected,
-                $vehiculePage,
-                5
-            );
-
-            if ($result !== null) {
-                $vehiculeChart = $result['chart'];
-
-                $vehiculePagination = [
-                    'page' => $result['page'],
-                    'totalPages' => $result['totalPages'],
-                    'totalVehicles' => $result['totalVehicles'],
-                ];
-            }
-        }
-
-        return $this->render('App/Dashboard/_vehicule_chart.html.twig', [
-            'vehiculeChart' => $vehiculeChart,
-            'vehiculePagination' => $vehiculePagination,
-            'yearSelected' => $yearSelected,
-        ]);
-    }
-
     private function getTopUsedAddressesAllYears(int $limit = 10): array
     {
         $startAddressQb = $this->entityManager->createQueryBuilder()

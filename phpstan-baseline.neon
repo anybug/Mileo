@@ -1,0 +1,2947 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$dispatcher has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$duplicator has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$duplicator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$reportRepository has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateToOtherUserCommand\:\:\$userRepository has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Result of method App\\Command\\DuplicateToOtherUserCommand\:\:duplicateReport\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: src/Command/DuplicateToOtherUserCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateWholeYearCommand\:\:\$duplicator has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateWholeYearCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateWholeYearCommand\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateWholeYearCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateWholeYearCommand\:\:\$entityManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Command/DuplicateWholeYearCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateWholeYearCommand\:\:\$reportRepository has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateWholeYearCommand.php
+
+		-
+			message: '#^Property App\\Command\\DuplicateWholeYearCommand\:\:\$userRepository has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/DuplicateWholeYearCommand.php
+
+		-
+			message: '#^Call to sprintf contains 1 placeholder, 2 values given\.$#'
+			identifier: argument.sprintf
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Property App\\Command\\GenerateWelcomeCommand\:\:\$dispatcher has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Property App\\Command\\GenerateWelcomeCommand\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Property App\\Command\\GenerateWelcomeCommand\:\:\$entityManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Property App\\Command\\GenerateWelcomeCommand\:\:\$userRepository has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Result of method App\\Command\\GenerateWelcomeCommand\:\:generateWelcome\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: src/Command/GenerateWelcomeCommand.php
+
+		-
+			message: '#^Method App\\Command\\WarningSubscriptionEndCommand\:\:resolveMailDefinition\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Command/WarningSubscriptionEndCommand.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\ActiveSubscriptionCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/ActiveSubscriptionCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Admin\\DashboardController\:\:getSubscriptionMetrics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/Admin/DashboardController.php
+
+		-
+			message: '#^Property App\\Controller\\Admin\\DashboardController\:\:\$assets has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Controller/Admin/DashboardController.php
+
+		-
+			message: '#^Property App\\Controller\\Admin\\DashboardController\:\:\$easyAdminDashboard has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Controller/Admin/DashboardController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\InactiveSubscriptionCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/InactiveSubscriptionCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\NewsCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/NewsCrudController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Controller/Admin/NewsCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Admin\\NewsCrudController\:\:enforceMaxPublishedNews\(\) has parameter \$entityInstance with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/Admin/NewsCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\OrderCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/OrderCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\PlanCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/PlanCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\UserCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/UserCrudController.php
+
+		-
+			message: '#^Property App\\Controller\\Admin\\UserCrudController\:\:\$passwordHasher has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Controller/Admin/UserCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\UserProCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/UserProCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\UserTeamCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/UserTeamCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$scope of method App\\Repository\\NewsRepository\:\:findLatestPublished\(\) expects App\\Enum\\NewsScope\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Api/NewsController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type DateTimeImmutable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/Api/NewsController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:canAddAddress\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/App/AddressesAppCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\AddressesAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/AddressesAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\UserAddress\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/AddressesAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/CalendarUserCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\CalendarUserCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/CalendarUserCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\CalendarUserCrudController\:\:getRedirectResponseAfterSave\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/CalendarUserCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getLastname\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Entity\\User and ''getEmail'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Instanceof between App\\Entity\\User and App\\Entity\\User will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:createAmountByMonthChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:createAmountByYearChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:createTopUsedAddressesChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:createTripsByMonthChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:createTripsByYearChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:getAvailableYears\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:getTopUsedAddresses\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\DashboardAppController\:\:getTopUsedAddressesAllYears\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Property App\\Controller\\App\\DashboardAppController\:\:\$adminUrlGenerator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/App/DashboardAppController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\Filter\\LineDateFilterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/Filter/LineDateFilterType.php
+
+		-
+			message: '#^Method App\\Controller\\App\\Filter\\LineDateFilterType\:\:getChoicesData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/Filter/LineDateFilterType.php
+
+		-
+			message: '#^Method App\\Controller\\App\\Filter\\ReportYearFilter\:\:new\(\) has parameter \$label with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/App/Filter/ReportYearFilter.php
+
+		-
+			message: '#^Class App\\Controller\\App\\Filter\\ReportYearFilterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/Filter/ReportYearFilterType.php
+
+		-
+			message: '#^Class App\\Controller\\App\\OrderAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/OrderAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\OrderAppCrudController\:\:generateInvoicePdf\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/OrderAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\OrderAppCrudController\:\:successPayment\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/OrderAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\OrderAppCrudController\:\:successPayment\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/OrderAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getFormattedGroupAddresses\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getFormattedUserAddresses\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getManagedBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\ReportAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:assistant\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:assistantAjaxForm\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:bulkCreateLines\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:checkRequiredFields\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:checkRequiredFields\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:denyOldHistoryWriteAccess\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:exportXls\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generateFooterLine\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generateFooterLine\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdf\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdfPerYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:generatePdfPerYear\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:getChoicesForVehiculeReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:getExistingReportPeriodsForUser\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:getReportPeriodFromRequest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:invalidateReport\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:refreshLines\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:refreshTotals\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:reportDuplication\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:scaleChangeForYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:scaleChangeForYear\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:sendToManager\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:validateCalendarUrl\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\ReportAppCrudController\:\:validateReport\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$amount of method App\\Entity\\ReportLine\:\:setAmount\(\) expects string\|null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$km of method App\\Entity\\ReportLine\:\:setKm\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$km_total of method App\\Entity\\ReportLine\:\:setKmTotal\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\Report\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\UserAddress\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Property App\\Controller\\App\\ReportAppCrudController\:\:\$mistral is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Controller/App/ReportAppCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\ScaleAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/ScaleAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getGoogleId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getReports\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\UserAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\UserAppCrudController\:\:subscriptionForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$totalHt of method App\\Entity\\Order\:\:setTotalHt\(\) expects float, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Property App\\Controller\\App\\UserAppCrudController\:\:\$passwordHasher has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Controller/App/UserAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:canAddVehicule\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\App\\VehiculeAppCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Loose comparison using \!\= between ''index'' and ''index'' will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\VehiculeAppCrudController\:\:createEditForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\VehiculeAppCrudController\:\:createNewForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\VehiculeAppCrudController\:\:formBuilderModifier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\App\\VehiculeAppCrudController\:\:formBuilderModifier\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: src/Controller/App/VehiculeAppCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getEmail\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/PaymentController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/PaymentController.php
+
+		-
+			message: '#^Method App\\Controller\\PaymentController\:\:done\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/PaymentController.php
+
+		-
+			message: '#^Method App\\Controller\\PaymentController\:\:prepareAction\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/PaymentController.php
+
+		-
+			message: '#^Method App\\Controller\\SecurityController\:\:default\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/SecurityController.php
+
+		-
+			message: '#^Method App\\Controller\\SecurityController\:\:registration\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/SecurityController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getActiveMembers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:createAmountByMonthChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:createAmountByYearChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:createTopCollaboratorIndemnitiesChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:createTripsByMonthChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:createTripsByYearChart\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:getAvailableYears\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\DashboardManagerController\:\:getTopCollaboratorIndemnities\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Property App\\Controller\\Team\\DashboardManagerController\:\:\$userRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/Team/DashboardManagerController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\Filter\\inWorkforceFilter\:\:new\(\) has parameter \$label with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/Team/Filter/inWorkforceFilter.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getGoogleId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/Team/ManagerProfileCrudController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/Team/ManagerProfileCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Team\\ManagerProfileCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/ManagerProfileCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Team\\TeamAddressesCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamAddressesCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\UserAddress\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Team/TeamAddressesCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Team\\TeamUserCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamUserCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\TeamUserCrudController\:\:getRedirectResponseAfterSave\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamUserCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Team\\TeamVehiculeCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Loose comparison using \!\= between ''index'' and ''index'' will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\TeamVehiculeCrudController\:\:createEditForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\TeamVehiculeCrudController\:\:createNewForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\TeamVehiculeCrudController\:\:formBuilderModifier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Method App\\Controller\\Team\\TeamVehiculeCrudController\:\:formBuilderModifier\(\) has parameter \$builder with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: src/Controller/Team/TeamVehiculeCrudController.php
+
+		-
+			message: '#^Call to an undefined method App\\Entity\\Vehicule\:\:getBrandId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Call to an undefined method App\\Entity\\Vehicule\:\:setBrandId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Method App\\Entity\\Brand\:\:getVehicules\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Property App\\Entity\\Brand\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Property App\\Entity\\Brand\:\:\$type type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Property App\\Entity\\Brand\:\:\$vehicules type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Vehicule\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Property App\\Entity\\Brand\:\:\$vehicules with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Brand.php
+
+		-
+			message: '#^Method App\\Entity\\Invoice\:\:getReports\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Invoice.php
+
+		-
+			message: '#^Property App\\Entity\\Invoice\:\:\$reports type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Report\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Invoice.php
+
+		-
+			message: '#^Property App\\Entity\\Invoice\:\:\$reports with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Invoice.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Entity/Invoice.php
+
+		-
+			message: '#^Property App\\Entity\\News\:\:\$content type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/News.php
+
+		-
+			message: '#^Property App\\Entity\\News\:\:\$isPublished type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/News.php
+
+		-
+			message: '#^Property App\\Entity\\News\:\:\$title type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/News.php
+
+		-
+			message: '#^Method App\\Entity\\Order\:\:calculateVatAmount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Method App\\Entity\\Order\:\:getInvoiceNum\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Method App\\Entity\\Order\:\:getStatuses\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Method App\\Entity\\Order\:\:getStatusesLabels\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Method App\\Entity\\Order\:\:getTotalTTC\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Property App\\Entity\\Order\:\:\$status type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Order.php
+
+		-
+			message: '#^Property App\\Entity\\Plan\:\:\$orders type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Order\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Plan.php
+
+		-
+			message: '#^Property App\\Entity\\Plan\:\:\$orders with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Plan.php
+
+		-
+			message: '#^Property App\\Entity\\Plan\:\:\$subscriptions type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Subscription\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Plan.php
+
+		-
+			message: '#^Property App\\Entity\\Plan\:\:\$subscriptions with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Plan.php
+
+		-
+			message: '#^Property App\\Entity\\PlanPriceTier\:\:\$plan type mapping mismatch\: property can contain App\\Entity\\Plan\|null but database expects App\\Entity\\Plan\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/PlanPriceTier.php
+
+		-
+			message: '#^Method App\\Entity\\Power\:\:getLastScale\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Method App\\Entity\\Power\:\:getScales\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Method App\\Entity\\Power\:\:getVehicules\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$scales type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Scale\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$scales with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$type type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$vehicules type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Vehicule\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Power\:\:\$vehicules with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Variable \$choices might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: src/Entity/Power.php
+
+		-
+			message: '#^Property App\\Entity\\Referral\:\:\$referredUser type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Referral.php
+
+		-
+			message: '#^Property App\\Entity\\Referral\:\:\$sponsor type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Referral.php
+
+		-
+			message: '#^Instanceof between DateTimeInterface and DateTimeInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:calculateKm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:calculateTotal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getLines\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getPeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getReportLinesForWeek\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getScale\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getVehicules\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getVehiculesReports\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getVehiculesReportsTotalAmount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:getVehiculesReportsTotalKm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:isVehiculeInVehiculeReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:resetId\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setMonth\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setPeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setPeriod\(\) has parameter \$period with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setScale\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setScale\(\) has parameter \$scale with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\Report\:\:setYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$line with type App\\Entity\\App\\Entity\\ReportLine is not subtype of native type App\\Entity\\ReportLine\.$#'
+			identifier: parameter.phpDocType
+			count: 2
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Parameter \$line of method App\\Entity\\Report\:\:addLine\(\) has invalid type App\\Entity\\App\\Entity\\ReportLine\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Parameter \$line of method App\\Entity\\Report\:\:removeLine\(\) has invalid type App\\Entity\\App\\Entity\\ReportLine\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$end_date type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeInterface\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$lines type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\ReportLine\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$lines with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$start_date type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeInterface\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$user type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$vehiculesReports type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\VehiculesReport\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Property App\\Entity\\Report\:\:\$vehiculesReports with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Report.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:calculateAmount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:getFavories\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:getPeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:resetId\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:setFavories\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\ReportLine\:\:setFavories\(\) has parameter \$favories with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Parameter \#1 \$amount of method App\\Entity\\ReportLine\:\:setAmount\(\) expects string\|null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$amount type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$comment type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$endAdress type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$favories is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$is_return type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$km type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$km_total type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$startAdress type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$travel_date type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeInterface\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Property App\\Entity\\ReportLine\:\:\$vehicule type mapping mismatch\: property can contain App\\Entity\\Vehicule\|null but database expects App\\Entity\\Vehicule\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/ReportLine.php
+
+		-
+			message: '#^Method App\\Entity\\Scale\:\:__toStringAmountOnly\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Method App\\Entity\\Scale\:\:__toStringWithoutAmount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Property App\\Entity\\Scale\:\:\$amount type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Property App\\Entity\\Scale\:\:\$km_min type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Property App\\Entity\\Scale\:\:\$power type mapping mismatch\: property can contain App\\Entity\\Power\|null but database expects App\\Entity\\Power\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Property App\\Entity\\Scale\:\:\$rate type mapping mismatch\: property can contain float\|null but database expects float\|int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Property App\\Entity\\Scale\:\:\$year type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Scale.php
+
+		-
+			message: '#^Method App\\Entity\\Subscription\:\:getNumberDays\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Method App\\Entity\\Subscription\:\:getProgressValue\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Method App\\Entity\\Subscription\:\:isWarning\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Method App\\Entity\\Subscription\:\:isWarningMail\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Property App\\Entity\\Subscription\:\:\$plan type mapping mismatch\: property can contain App\\Entity\\Plan\|null but database expects App\\Entity\\Plan\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Property App\\Entity\\Subscription\:\:\$user type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Subscription.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$email type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$password type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Method App\\Entity\\UserAddress\:\:__toStringForSelect\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/UserAddress.php
+
+		-
+			message: '#^Property App\\Entity\\UserAddress\:\:\$address type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/UserAddress.php
+
+		-
+			message: '#^Property App\\Entity\\UserAddress\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/UserAddress.php
+
+		-
+			message: '#^Property App\\Entity\\UserAddress\:\:\$user type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/UserAddress.php
+
+		-
+			message: '#^Method App\\Entity\\Vehicule\:\:getTypes\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Method App\\Entity\\Vehicule\:\:getTypesLabels\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Method App\\Entity\\Vehicule\:\:hasLatestScale\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Method App\\Entity\\Vehicule\:\:setType\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$brand type mapping mismatch\: property can contain App\\Entity\\Brand\|null but database expects App\\Entity\\Brand\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$model type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$power type mapping mismatch\: property can contain App\\Entity\\Power\|null but database expects App\\Entity\\Power\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$reportlines type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\ReportLine\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$reportlines with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$scale type mapping mismatch\: property can contain App\\Entity\\Scale\|null but database expects App\\Entity\\Scale\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Property App\\Entity\\Vehicule\:\:\$type type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Vehicule.php
+
+		-
+			message: '#^Method App\\Entity\\VehiculesReport\:\:calculateTotal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Entity/VehiculesReport.php
+
+		-
+			message: '#^Parameter \#1 \$total of method App\\Entity\\VehiculesReport\:\:setTotal\(\) expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/VehiculesReport.php
+
+		-
+			message: '#^Property App\\Entity\\VehiculesReport\:\:\$km type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/VehiculesReport.php
+
+		-
+			message: '#^Property App\\Entity\\VehiculesReport\:\:\$total type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/VehiculesReport.php
+
+		-
+			message: '#^Call to an undefined method Doctrine\\Persistence\\ObjectManager\:\:getUnitOfWork\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/EventListener/OrderListener.php
+
+		-
+			message: '#^Method App\\EventListener\\OrderListener\:\:mailConfirmation\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/OrderListener.php
+
+		-
+			message: '#^Method App\\EventListener\\OrderListener\:\:postPersist\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/OrderListener.php
+
+		-
+			message: '#^Method App\\EventListener\\OrderListener\:\:postUpdate\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/OrderListener.php
+
+		-
+			message: '#^Method App\\EventListener\\OrderListener\:\:prePersist\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/OrderListener.php
+
+		-
+			message: '#^Method App\\EventListener\\VehiculeListener\:\:atLeastOneDefaultVehicule\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/EventListener/VehiculeListener.php
+
+		-
+			message: '#^Method App\\EventListener\\VehiculeListener\:\:atLeastOneDefaultVehicule\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/VehiculeListener.php
+
+		-
+			message: '#^Method App\\EventListener\\VehiculeListener\:\:postPersist\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/VehiculeListener.php
+
+		-
+			message: '#^Method App\\EventListener\\VehiculeListener\:\:postUpdate\(\) has parameter \$args with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventListener/VehiculeListener.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\AppCrudSubscriber\:\:guessReportsFromPeriod\(\) has parameter \$filters with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Property App\\EventSubscriber\\AppCrudSubscriber\:\:\$adminUrlGenerator has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Property App\\EventSubscriber\\AppCrudSubscriber\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Property App\\EventSubscriber\\AppCrudSubscriber\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\EntityDto\<object\>\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/EventSubscriber/AppCrudSubscriber.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\EasyAdminSubscriber\:\:afterDeleteReport\(\) has parameter \$event with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Event\\AfterEntityDeletedEvent but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventSubscriber/EasyAdminSubscriber.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\EasyAdminSubscriber\:\:afterPersistReport\(\) has parameter \$event with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Event\\AfterEntityPersistedEvent but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventSubscriber/EasyAdminSubscriber.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\EasyAdminSubscriber\:\:afterUpdateReport\(\) has parameter \$event with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Event\\AfterEntityUpdatedEvent but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/EventSubscriber/EasyAdminSubscriber.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\EasyAdminSubscriber\:\:getDefaultFiltersForCrudController\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/EventSubscriber/EasyAdminSubscriber.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/EventSubscriber/EasyAdminSubscriber.php
+
+		-
+			message: '#^Call to an undefined method DateTimeInterface\:\:modify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Class App\\Form\\AssistantAIType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Method App\\Form\\AssistantAIType\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Method App\\Form\\AssistantAIType\:\:getAddressChoices\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Method App\\Form\\AssistantAIType\:\:getTripsForReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Method App\\Form\\AssistantAIType\:\:getWeeksForReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/AssistantAIType.php
+
+		-
+			message: '#^Class App\\Form\\BugReportType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/BugReportType.php
+
+		-
+			message: '#^Class App\\Form\\CalendarConnectionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/CalendarConnectionType.php
+
+		-
+			message: '#^Class App\\Form\\CollaboratorExitType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/CollaboratorExitType.php
+
+		-
+			message: '#^Method App\\Form\\EventListener\\ReCaptchaValidationListener\:\:onPostSubmit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/EventListener/ReCaptchaValidationListener.php
+
+		-
+			message: '#^Property App\\Form\\EventListener\\ReCaptchaValidationListener\:\:\$reCaptcha has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/EventListener/ReCaptchaValidationListener.php
+
+		-
+			message: '#^Class App\\Form\\FindByMonthType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Method App\\Form\\FindByMonthType\:\:getMonth\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Method App\\Form\\FindByMonthType\:\:getYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Property App\\Form\\FindByMonthType\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Property App\\Form\\FindByMonthType\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Property App\\Form\\FindByMonthType\:\:\$security is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Variable \$choice might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: src/Form/FindByMonthType.php
+
+		-
+			message: '#^Class App\\Form\\FindByYearType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Method App\\Form\\FindByYearType\:\:getYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Property App\\Form\\FindByYearType\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Property App\\Form\\FindByYearType\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Property App\\Form\\FindByYearType\:\:\$security is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Variable \$choice might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: src/Form/FindByYearType.php
+
+		-
+			message: '#^Class App\\Form\\OrderType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/OrderType.php
+
+		-
+			message: '#^Class App\\Form\\QuillEditorType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/QuillEditorType.php
+
+		-
+			message: '#^Class App\\Form\\ReCaptchaType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ReCaptchaType.php
+
+		-
+			message: '#^Method App\\Form\\ReCaptchaType\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/ReCaptchaType.php
+
+		-
+			message: '#^Method App\\Form\\ReCaptchaType\:\:buildView\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/ReCaptchaType.php
+
+		-
+			message: '#^Class App\\Form\\RegistrationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/RegistrationType.php
+
+		-
+			message: '#^Method App\\Form\\RegistrationType\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/RegistrationType.php
+
+		-
+			message: '#^Class App\\Form\\ReportDuplicateType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ReportDuplicateType.php
+
+		-
+			message: '#^Method App\\Form\\ReportDuplicateType\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/ReportDuplicateType.php
+
+		-
+			message: '#^Class App\\Form\\ReportLineType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ReportLineType.php
+
+		-
+			message: '#^Method App\\Form\\ReportLineType\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/ReportLineType.php
+
+		-
+			message: '#^Method App\\Form\\ReportLineType\:\:getName\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/ReportLineType.php
+
+		-
+			message: '#^Property App\\Form\\ReportLineType\:\:\$tokenStorage has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/ReportLineType.php
+
+		-
+			message: '#^Class App\\Form\\ReportTotalScaleType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ReportTotalScaleType.php
+
+		-
+			message: '#^Class App\\Form\\ResetPasswordFormType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ResetPasswordFormType.php
+
+		-
+			message: '#^Class App\\Form\\ResetPasswordRequestFormType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ResetPasswordRequestFormType.php
+
+		-
+			message: '#^Class App\\Form\\SubscriptionExpiryFilterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/SubscriptionExpiryFilterType.php
+
+		-
+			message: '#^Class App\\Form\\SubscriptionInactiveSinceFilterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/SubscriptionInactiveSinceFilterType.php
+
+		-
+			message: '#^Class App\\Form\\UserStep2Type extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/UserStep2Type.php
+
+		-
+			message: '#^Method App\\Form\\UserStep2Type\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/UserStep2Type.php
+
+		-
+			message: '#^Class App\\Form\\UserStep3Type extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/UserStep3Type.php
+
+		-
+			message: '#^Method App\\Form\\UserStep3Type\:\:buildForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Form/UserStep3Type.php
+
+		-
+			message: '#^Property App\\Form\\UserStep3Type\:\:\$scaleHelp has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Form/UserStep3Type.php
+
+		-
+			message: '#^Variable \$choices might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: src/Form/UserStep3Type.php
+
+		-
+			message: '#^Class App\\Repository\\BrandRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/BrandRepository.php
+
+		-
+			message: '#^Class App\\Repository\\BrandRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/BrandRepository.php
+
+		-
+			message: '#^Class App\\Repository\\BrandRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/BrandRepository.php
+
+		-
+			message: '#^Class App\\Repository\\BrandRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/BrandRepository.php
+
+		-
+			message: '#^Class App\\Repository\\BrandRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/BrandRepository.php
+
+		-
+			message: '#^Class App\\Repository\\InvoiceRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/InvoiceRepository.php
+
+		-
+			message: '#^Class App\\Repository\\InvoiceRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/InvoiceRepository.php
+
+		-
+			message: '#^Class App\\Repository\\InvoiceRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/InvoiceRepository.php
+
+		-
+			message: '#^Class App\\Repository\\InvoiceRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/InvoiceRepository.php
+
+		-
+			message: '#^Class App\\Repository\\NewsRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/NewsRepository.php
+
+		-
+			message: '#^Class App\\Repository\\NewsRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/NewsRepository.php
+
+		-
+			message: '#^Class App\\Repository\\NewsRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/NewsRepository.php
+
+		-
+			message: '#^Class App\\Repository\\NewsRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/NewsRepository.php
+
+		-
+			message: '#^Instanceof between App\\Enum\\NewsScope and App\\Enum\\NewsScope will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Repository/NewsRepository.php
+
+		-
+			message: '#^Class App\\Repository\\OrderRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/OrderRepository.php
+
+		-
+			message: '#^Class App\\Repository\\OrderRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/OrderRepository.php
+
+		-
+			message: '#^Class App\\Repository\\OrderRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/OrderRepository.php
+
+		-
+			message: '#^Class App\\Repository\\OrderRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/OrderRepository.php
+
+		-
+			message: '#^Class App\\Repository\\OrderRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/OrderRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanPriceTierRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanPriceTierRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanPriceTierRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanPriceTierRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanPriceTierRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanPriceTierRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanPriceTierRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanPriceTierRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/PlanRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PlanRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PlanRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PowerRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/PowerRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PowerRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PowerRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PowerRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PowerRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PowerRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PowerRepository.php
+
+		-
+			message: '#^Class App\\Repository\\PowerRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/PowerRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportLineRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportLineRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportLineRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportLineRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportLineRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportLineRepository\:\:getLineForReports\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportLineRepository\:\:getLineForReports\(\) has parameter \$reports with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportLineRepository\:\:getLineForUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Property App\\Repository\\ReportLineRepository\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Repository/ReportLineRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ReportRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByPeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByPeriod\(\) has parameter \$end with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByPeriod\(\) has parameter \$start with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByYear\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByYear\(\) has parameter \$user with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findByYear\(\) has parameter \$year with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findForPdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:findForPdf\(\) has parameter \$year with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:getLastReportForUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ReportRepository\:\:getReportsForUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Property App\\Repository\\ReportRepository\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Repository/ReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ScaleRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ScaleRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ScaleRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ScaleRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Class App\\Repository\\ScaleRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ScaleRepository\:\:getByKmAndPower\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ScaleRepository\:\:getByKmAndPower\(\) has parameter \$km with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ScaleRepository\:\:getByKmAndPower\(\) has parameter \$power_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ScaleRepository\:\:getByKmAndPower\(\) has parameter \$year with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Repository/ScaleRepository.php
+
+		-
+			message: '#^Class App\\Repository\\SubscriptionRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Class App\\Repository\\SubscriptionRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Class App\\Repository\\SubscriptionRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Class App\\Repository\\SubscriptionRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Class App\\Repository\\SubscriptionRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Method App\\Repository\\SubscriptionRepository\:\:findSubscriptionsToWarn\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/SubscriptionRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserAddressRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserAddressRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserAddressRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserAddressRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserAddressRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserAddressRepository\:\:dashboardQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Property App\\Repository\\UserAddressRepository\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Repository/UserAddressRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserRepository\:\:dashboardQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserRepository\:\:findManagedMembersWithReports\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Property App\\Repository\\UserRepository\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculeRepository extends generic class Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculeRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculeRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculeRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculeRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Method App\\Repository\\VehiculeRepository\:\:dashboardQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Property App\\Repository\\VehiculeRepository\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Repository/VehiculeRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculesReportRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculesReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculesReportRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculesReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculesReportRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculesReportRepository.php
+
+		-
+			message: '#^Class App\\Repository\\VehiculesReportRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/VehiculesReportRepository.php
+
+		-
+			message: '#^Property App\\Security\\UserChecker\:\:\$userManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Security/UserChecker.php
+
+		-
+			message: '#^Property App\\Security\\UserChecker\:\:\$userManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Security/UserChecker.php
+
+		-
+			message: '#^Instanceof between App\\Entity\\User and App\\Entity\\User will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Service/Billing/BillableMembersResolver.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Service\\Billing\\Document\\InvoiceLine\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/Billing/Document/FacturXInvoiceGenerator.php
+
+		-
+			message: '#^Access to an undefined property Sabre\\VObject\\Component\\VEvent\:\:\$DTSTART\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Access to an undefined property Sabre\\VObject\\Document\:\:\$VEVENT\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\CalendarReportImporter\:\:buildReportLinesFromCalendar\(\) never assigns null to &\$unrecognizedCount so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\CalendarReportImporter\:\:buildReportLinesFromCalendar\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\CalendarReportImporter\:\:checkCalendarAccess\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\CalendarReportImporter\:\:previewTrips\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\CalendarReportImporter\:\:testCalendarUrl\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Parameter \#1 \$amount of method App\\Entity\\ReportLine\:\:setAmount\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/CalendarReportImporter.php
+
+		-
+			message: '#^Method App\\Service\\ChartService\:\:createDataChart\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ChartService.php
+
+		-
+			message: '#^Method App\\Service\\ChartService\:\:createDataChart\(\) has parameter \$labels with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ChartService.php
+
+		-
+			message: '#^Method App\\Service\\MistralApiService\:\:extractJsonFromResponse\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralApiService.php
+
+		-
+			message: '#^Method App\\Service\\MistralApiService\:\:generateTrips\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralApiService.php
+
+		-
+			message: '#^Method App\\Service\\MistralApiService\:\:generateTrips\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralApiService.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:buildCopyTripPrompt\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:buildDuplicateWeekPrompt\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:buildPrompt\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:buildRepeatMonthlyPrompt\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:getFrenchDayName\(\) has parameter \$dayNumber with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\MistralPromptBuilder\:\:getTripsForWeek\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/MistralPromptBuilder.php
+
+		-
+			message: '#^Method App\\Service\\PublicStatisticsService\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PublicStatisticsService.php
+
+		-
+			message: '#^Method App\\Service\\ReportService\:\:getAvailablePeriodsForReportDuplication\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ReportService.php
+
+		-
+			message: '#^Parameter \#1 \$total of method App\\Entity\\VehiculesReport\:\:setTotal\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/ReportService.php
+
+		-
+			message: '#^Property App\\Service\\ReportService\:\:\$security is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Service/ReportService.php
+
+		-
+			message: '#^Method App\\Service\\XlsxExporter\:\:export\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/XlsxExporter.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:Footer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:Header\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:generateFilename\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:generatePdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:generatePdf\(\) has parameter \$period with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:generatePdf\(\) has parameter \$reports with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:generatePdf\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:getReports\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:setReports\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Utils\\ReportPdf\:\:setReports\(\) has parameter \$reports with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Parameter \#2 \$style of method TCPDF\:\:setFont\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Parameter \#4 \$w of method TCPDF\:\:Image\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Parameter \#5 \$ln of method TCPDF\:\:Cell\(\) expects int, false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Parameter \#5 \$ln of method TCPDF\:\:Cell\(\) expects int, true given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Parameter \#7 \$fill of method TCPDF\:\:Cell\(\) expects bool, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Property App\\Utils\\ReportPdf\:\:\$period has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Property App\\Utils\\ReportPdf\:\:\$reports has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Property App\\Utils\\ReportPdf\:\:\$type has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Property App\\Utils\\ReportPdf\:\:\$vehiculesTotals has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Variable \$firstDay might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Variable \$lastDay might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: src/Utils/ReportPdf.php
+
+		-
+			message: '#^Method App\\Validator\\Constraints\\DateRangeValidator\:\:validate\(\) has parameter \$value with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Validator/Constraints/DateRangeValidator.php
+
+		-
+			message: '#^Method App\\Validator\\Constraints\\NewReportValidator\:\:validate\(\) has parameter \$entity with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Validator/Constraints/NewReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\NewReportValidator\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Validator/Constraints/NewReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\NewReportValidator\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Validator/Constraints/NewReportValidator.php
+
+		-
+			message: '#^Method App\\Validator\\Constraints\\ReportValidator\:\:validate\(\) has parameter \$entity with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Validator/Constraints/ReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\ReportValidator\:\:\$entityManager has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Validator/Constraints/ReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\ReportValidator\:\:\$entityManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Validator/Constraints/ReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\ReportValidator\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Validator/Constraints/ReportValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\ReportValidator\:\:\$security is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Validator/Constraints/ReportValidator.php
+
+		-
+			message: '#^Method App\\Validator\\Constraints\\VehiculeValidator\:\:validate\(\) has parameter \$entity with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Validator/Constraints/VehiculeValidator.php
+
+		-
+			message: '#^Property App\\Validator\\Constraints\\VehiculeValidator\:\:\$security has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Validator/Constraints/VehiculeValidator.php

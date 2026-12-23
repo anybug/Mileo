@@ -89,23 +89,6 @@ class ReportRepository extends ServiceEntityRepository
         ;
     }
     
-    public function findByYearAndMonth($year,$month)
-    {
-        $firstDay = new \DateTime("first day of ".$month." ".$year);
-        $lastDay = new \DateTime("last day of ".$month." ".$year);
-        
-        return $this->createQueryBuilder('r')
-            ->andWhere("r.start_date = (:firstday)")
-            ->andWhere("r.end_date = (:lastday)")
-            ->andWhere('r.user = :user')
-            ->setParameter('user', $this->security->getUser())
-            ->setParameter('firstday', $firstDay)
-            ->setParameter('lastday', $lastDay)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
-    
     public function findForPdf($year)
     {
         $firstDay = new \DateTime("first day of January ".$year);

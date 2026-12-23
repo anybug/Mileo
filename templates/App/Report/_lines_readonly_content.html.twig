@@ -190,7 +190,7 @@
 
                                             <div class="tm-trip-row__actions">
                                                 <button type="button"
-                                                        class="btn btn-light btn-sm tm-trip-row__action"
+                                                        class="btn btn-light tm-trip-row__action"
                                                         data-edit
                                                         data-url="{{ ea_url()
                                                             .setController('App\\Controller\\App\\ReportLineSidebarCrudController')
@@ -201,12 +201,15 @@
                                                             .unset('page')
                                                             .unset('query')
                                                             .generateUrl() }}"
-                                                        title="{{ 'Modifier'|trans }}">
+                                                        title="{{ 'Modifier'|trans }}"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="{{ 'Modifier'|trans }}"
+                                                    >
                                                     <i class="far fa-pen-to-square"></i>
                                                 </button>
 
                                                 <button type="button"
-                                                        class="btn btn-light btn-sm tm-trip-row__action"
+                                                        class="btn btn-light tm-trip-row__action"
                                                         data-open-sidepanel
                                                         data-url="{{ ea_url()
                                                             .setController('App\\Controller\\App\\ReportLineSidebarCrudController')
@@ -219,16 +222,44 @@
                                                             .unset('page')
                                                             .unset('query')
                                                             .generateUrl() }}"
-                                                        title="{{ 'Dupliquer'|trans }}">
+                                                        title="{{ 'Dupliquer à l\'identique'|trans }}"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="{{ 'Dupliquer à l\'identique'|trans }}"
+                                                    >
                                                     <i class="far fa-copy"></i>
                                                 </button>
 
                                                 <button type="button"
-                                                        class="btn btn-light btn-sm tm-trip-row__action text-danger"
+                                                        class="btn btn-light tm-trip-row__action"
+                                                        data-open-sidepanel
+                                                        data-url="{{ ea_url()
+                                                            .setController('App\\Controller\\App\\ReportLineSidebarCrudController')
+                                                            .setAction('new')
+                                                            .set('reportId', report.id)
+                                                            .set('sourceId', line.id)
+                                                            .set('fromEnd', 1)
+                                                            .unset('entityId')
+                                                            .unset('referrer')
+                                                            .unset('sort')
+                                                            .unset('page')
+                                                            .unset('query')
+                                                            .generateUrl() }}"
+                                                        title="{{ 'Dupliquer en partant de l\'arrivée'|trans }}"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="{{ 'Dupliquer en partant de l\'arrivée'|trans }}"
+                                                    >
+                                                    <i class="fa-solid fa-copy"></i>
+                                                </button>
+
+                                                <button type="button"
+                                                        class="btn btn-light tm-trip-row__action text-danger"
                                                         data-delete
                                                         data-url="{{ path('app_report_line_delete', { id: line.id }) }}"
                                                         data-token="{{ csrf_token('delete' ~ line.id) }}"
-                                                        title="{{ 'Supprimer'|trans }}">
+                                                        title="{{ 'Supprimer'|trans }}"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="{{ 'Supprimer'|trans }}"
+                                                    >
                                                     <i class="far fa-trash-alt"></i>
                                                 </button>
                                             </div>

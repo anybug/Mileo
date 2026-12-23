@@ -35,6 +35,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * @extends AbstractCrudController<ReportLine>
+ */
 class ReportLineSidebarCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -64,11 +67,41 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Trajet')
             ->setEntityLabelInPlural('Trajets')
-            ->setPageTitle(Crud::PAGE_NEW, 'Ajouter un trajet')
+            ->setPageTitle(Crud::PAGE_NEW, $this->getNewPageTitle())
             ->setPageTitle(Crud::PAGE_EDIT, fn (ReportLine $line) => sprintf('Modifier le trajet du %s', $line->getTravelDate()?->format('d/m/Y')))
             ->overrideTemplate('layout', 'App/ea_content_only.html.twig')
             ->overrideTemplate('crud/edit', 'App/advanced_edit.html.twig')
             ->overrideTemplate('crud/new', 'App/advanced_new.html.twig');
+    }
+
+    /**
+     * Titre de la page "new" selon l'action d'origine : ajout simple, duplication
+     * à l'identique (sourceId) ou trajet suivant en partant de l'arrivée (sourceId + fromEnd).
+     * EasyAdmin ne fournit pas l'entité au titre de la page "new" : on lit la requête.
+     */
+    private function getNewPageTitle(): string
+    {
+        $request = $this->container->get('request_stack')->getCurrentRequest();
+        $sourceId = $request?->query->getInt('sourceId', 0) ?? 0;
+
+        if ($sourceId <= 0) {
+            return 'Ajouter un trajet';
+        }
+
+        $source = $this->entityManager->getRepository(ReportLine::class)->find($sourceId);
+
+        // contrôle d'accès effectué dans createEntity() : ici on se contente d'un titre neutre
+        if (!$source instanceof ReportLine || $source->getReport()?->getUser() !== $this->getUser()) {
+            return 'Ajouter un trajet';
+        }
+
+        $sourceDate = $source->getTravelDate()?->format('d/m/Y') ?? '';
+
+        if ($request->query->getInt('fromEnd', 0) > 0) {
+            return sprintf('Saisir le trajet suivant celui du %s', $sourceDate);
+        }
+
+        return sprintf('Dupliquer le trajet du %s', $sourceDate);
     }
 
     public function configureActions(Actions $actions): Actions
@@ -84,6 +117,7 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         $request = $this->getContext()->getRequest();
         $reportId = $request->query->getInt('reportId', 0);
         $sourceId = $request->query->getInt('sourceId', 0);
+        $fromEnd = $request->query->getInt('fromEnd', 0);
 
         if ($sourceId > 0) {
             $source = $this->entityManager->getRepository(ReportLine::class)->find($sourceId);
@@ -103,12 +137,22 @@ class ReportLineSidebarCrudController extends AbstractCrudController
                 }
             }
 
+            if ($fromEnd > 0) {
+                $entity->setStartAdress((string) $source->getEndAdress());
+                $entity->setEndAdress('');
+                $entity->setIsReturn(false);
+                $entity->setKm(0);
+                $entity->setKmTotal(0);
+                $entity->setAmount('0');
+            }
+
             return $entity;
         }
 
         $entity = new $entityFqcn();
 
-        $defaultVehicule = $this->getUser()?->getDefaultVehicule();
+        $currentUser = $this->getUser();
+        $defaultVehicule = $currentUser instanceof \App\Entity\User ? $currentUser->getDefaultVehicule() : null;
         if ($defaultVehicule) {
             $entity->setVehicule($defaultVehicule);
             $entity->setScale($defaultVehicule->getScale());
@@ -119,7 +163,10 @@ class ReportLineSidebarCrudController extends AbstractCrudController
 
             if ($report && $report->getUser() === $this->getUser()) {
                 $entity->setReport($report);
-                $entity->setTravelDate(\DateTimeImmutable::createFromMutable($report->getStartDate()));
+                $startDate = $report->getStartDate();
+                if ($startDate) {
+                    $entity->setTravelDate(\DateTimeImmutable::createFromInterface($startDate));
+                }
             }
         }
 
@@ -337,7 +384,7 @@ class ReportLineSidebarCrudController extends AbstractCrudController
 
         parent::persistEntity($entityManager, $entityInstance);
 
-        if ($entityInstance instanceof ReportLine && $entityInstance->getReport()) {
+        if ($entityInstance->getReport()) {
             $this->reportService->refreshReport($entityInstance->getReport());
         }
     }
@@ -351,7 +398,7 @@ class ReportLineSidebarCrudController extends AbstractCrudController
 
         parent::updateEntity($entityManager, $entityInstance);
 
-        if ($entityInstance instanceof ReportLine && $entityInstance->getReport()) {
+        if ($entityInstance->getReport()) {
             $this->reportService->refreshReport($entityInstance->getReport());
         }
     }
@@ -367,7 +414,12 @@ class ReportLineSidebarCrudController extends AbstractCrudController
             return;
         }
 
-        $report = $user->getReportForTravelDate($entityInstance->getTravelDate());
+        $travelDate = $entityInstance->getTravelDate();
+        if (!$travelDate) {
+            return;
+        }
+
+        $report = $user->getReportForTravelDate($travelDate);
 
         if ($report === null) {
             $report = new Report();
@@ -387,9 +439,11 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         }
     }
 
+    /**
+     * @param AdminContext<ReportLine> $context
+     */
     protected function getRedirectResponseAfterSave(AdminContext $context, string $action): RedirectResponse
     {
-        /** @var ReportLine $entity */
         $entity = $context->getEntity()->getInstance();
         $report = $entity->getReport();
 
@@ -402,57 +456,109 @@ class ReportLineSidebarCrudController extends AbstractCrudController
         );
     }
 
-    public function generateAmountAction(AdminContext $context): JsonResponse
+    /**
+     * Estimation du montant d'un trajet, appelée en AJAX par le formulaire de trajet
+     * (panneau latéral et saisie des trajets dans l'édition d'un rapport).
+     */
+    #[Route('/dashboard/report-line/amount', name: 'app_report_line_amount', methods: ['GET'])]
+    public function amountAjax(Request $request): JsonResponse
     {
-        $report_id = $context->getRequest()->query->get('report_id') ?? false;
-        $report_line_id = $context->getRequest()->query->get('report_line_id') ?? false;
-        $vehicule_id = $context->getRequest()->query->get('vehicule') ?? false;
-        $distance = $context->getRequest()->query->get('distance') ?? false;
-        
-        $vehicule = $this->entityManager->getRepository(Vehicule::class)->find($vehicule_id);
+        $user = $this->getUser();
 
-        $response = new JsonResponse();
+        if (!$user instanceof \App\Entity\User) {
+            throw new AccessDeniedHttpException();
+        }
 
-        if($report_id){
-            $report = $this->entityManager->getRepository(Report::class)->find($report_id);
+        // valeur transmise par le JS : peut valoir '', 'undefined', 'NaN', 'null'…
+        $distance = $request->query->get('distance');
+        $vehicule = $this->entityManager
+            ->getRepository(Vehicule::class)
+            ->find($request->query->getInt('vehicule'));
+
+        if (
+            !$vehicule instanceof Vehicule
+            || $vehicule->getUser() !== $user
+            || !is_numeric($distance)
+        ) {
+            return new JsonResponse(['amount' => null]);
+        }
+
+        $report = null;
+        $reportId = $request->query->getInt('report_id');
+        $reportLineId = $request->query->getInt('report_line_id');
+
+        if ($reportId > 0) {
+            $report = $this->entityManager->getRepository(Report::class)->find($reportId);
+        } elseif ($reportLineId > 0) {
+            $report = $this->entityManager->getRepository(ReportLine::class)->find($reportLineId)?->getReport();
+        }
+
+        // barème déjà attribué à ce véhicule pour ce rapport, sinon barème du véhicule
+        $scale = null;
+
+        if ($report !== null && $report->getUser() === $user) {
             foreach ($report->getVehiculesReports() as $vr) {
-                if ($vr->getVehicule() == $vehicule) {
+                if ($vr->getVehicule() === $vehicule) {
                     $scale = $vr->getScale();
-                }
-            }
-        } else if($report_line_id){
-            $reportLine = $this->entityManager->getRepository(ReportLine::class)->find($report_line_id);
-            $report = $reportLine->getReport();
-            foreach ($report->getVehiculesReports() as $vr) {
-                if ($vr->getVehicule() == $vehicule) {
-                    $scale = $vr->getScale();
+                    break;
                 }
             }
         }
 
-        if($vehicule && ($distance !== null && $distance !== '')){
+        $previewLine = new ReportLine();
+        $previewLine->setScale($scale ?? $vehicule->getScale());
+        $previewLine->setKmTotal((int) round((float) $distance));
+        $previewLine->calculateAmount();
 
-            //vérification si le barême n'est pas déjà attribué pour ce rapport
-            if (!isset($scale)) {
-                $scale = $vehicule->getScale();
-            }
+        return new JsonResponse([
+            'amount' => number_format((float) $previewLine->getAmount(), 2, '.', ''),
+        ]);
+    }
 
-            $reportLine = new ReportLine();
-            $reportLine->setScale($scale);
-            $reportLine->setKmTotal($distance);    
-            $reportLine->calculateAmount();
+    /**
+     * Liste des adresses favorites, chargée en AJAX par favoriteModal() (assets/script.js).
+     * Membre d'une équipe : ses adresses puis celles de son manager.
+     */
+    #[Route('/dashboard/report-line/favorite-addresses', name: 'app_report_line_favorite_addresses', methods: ['GET', 'POST'])]
+    public function favoriteAddressesAjax(): Response
+    {
+        $user = $this->getUser();
 
-            $response->setData(['amount' => $reportLine->getAmount()]);
-            //die(json_encode($scale->__toString()));  <- pour verif 
+        if (!$user instanceof \App\Entity\User) {
+            throw new AccessDeniedHttpException();
         }
 
-        return $response;
+        $owners = array_filter([$user, $user->getManagedBy()]);
+
+        /** @var array<string, array{value: string, motif: string}> $choices */
+        $choices = [];
+
+        foreach ($owners as $owner) {
+            foreach ($owner->getUserAddresses() as $userAddress) {
+                if ('' === trim((string) $userAddress->getAddress())) {
+                    continue;
+                }
+
+                $choices[trim((string) $userAddress->getName())] = [
+                    'value' => trim((string) $userAddress->__toStringForSelect()),
+                    'motif' => (string) ($userAddress->getReason() ?? ''),
+                ];
+            }
+        }
+
+        return $this->render('App/ReportLine/_favorite_choices.html.twig', [
+            'choices' => $choices,
+        ]);
     }
 
     #[Route('/app/report-line/{id}/delete', name: 'app_report_line_delete', methods: ['POST'])]
     public function deleteReportLineAjax(ReportLine $reportLine, Request $request): JsonResponse
     {
-        if ($reportLine->getReport()?->getUser()?->getId() !== $this->getUser()?->getId()) {
+        $currentUser = $this->getUser();
+        if (
+            !$currentUser instanceof \App\Entity\User
+            || $reportLine->getReport()?->getUser()?->getId() !== $currentUser->getId()
+        ) {
             throw new AccessDeniedHttpException();
         }
 

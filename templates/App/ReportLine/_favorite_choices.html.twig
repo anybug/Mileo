@@ -1,0 +1,16 @@
+{# Adresses favorites chargées en AJAX par favoriteModal() (assets/script.js).
+   La structure (.report_favories > .form-check > input.report_favories_choice + label.form-check-label)
+   est celle attendue par le JS de la modale. #}
+<div class="report_favories">
+    {% for label, choice in choices %}
+        <div class="form-check">
+            <input type="radio"
+                   id="favories_{{ loop.index0 }}"
+                   name="favories"
+                   class="form-check-input report_favories_choice"
+                   value="{{ choice.value }}"
+                   data-motif="{{ choice.motif }}">
+            <label class="form-check-label" for="favories_{{ loop.index0 }}">{{ label }}</label>
+        </div>
+    {% endfor %}
+</div>

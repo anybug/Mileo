@@ -35,19 +35,6 @@ class ReportLineRepository extends ServiceEntityRepository
         ;
     }
 
-    public function getLastLineForUser()
-    {
-        return $this->createQueryBuilder('r')
-            ->leftJoin('r.report', 're')
-            ->andWhere('re.user = (:user)')
-            ->setParameter('user', $this->security->getUser())
-            ->orderBy('r.travel_date', 'DESC')
-            ->getQuery()
-            ->setMaxResults(1)
-            ->getOneOrNullResult()
-        ;
-    }
-
     public function getLineForReports($reports)
     {
         return $this->createQueryBuilder('r')

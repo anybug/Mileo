@@ -710,6 +710,19 @@ import TomSelect from 'tom-select';
      * ========================================================= */
 
     function initTooltips(root = document) {
+        /*
+         * Pas de tooltip sur les écrans tactiles (pas de survol) : le tap émule un
+         * mouseenter dont l'affichage est différé (setTimeout dans Bootstrap), il
+         * survient donc après le hide() du clic et le tooltip reste affiché.
+         * EasyAdmin initialise aussi les tooltips au chargement : on les supprime.
+         */
+        if (!window.matchMedia('(hover: hover)').matches) {
+            qsa('[data-bs-toggle="tooltip"]', root).forEach((el) => {
+                bootstrap.Tooltip.getInstance(el)?.dispose();
+            });
+            return;
+        }
+
         qsa('[data-bs-toggle="tooltip"]', root).forEach((el) => {
             if (el.dataset.tooltipInitialized === '1') {
                 return;
@@ -1070,6 +1083,11 @@ import TomSelect from 'tom-select';
     function openReadonlySidepanel(url) {
         const { panelEl, backdropEl, iframe } = getReadonlyPanelElements();
         if (!panelEl || !iframe || !url) return;
+
+        /* fermeture des tooltip */
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+            bootstrap.Tooltip.getInstance(el)?.hide();
+        });
 
         iframe.dataset.firstLoadDone = '0';
         iframe.src = url;

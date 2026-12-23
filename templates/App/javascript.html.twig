@@ -4,31 +4,11 @@
 {% set url_vehicule_change_power = ea_url()
     .setController('App\\Controller\\App\\VehiculeAppCrudController')
     .setAction('new') %}
-{% set url_popup_fav_start = ea_url()
-    .setController('App\\Controller\\App\\ReportLineAppCrudController')
-    .setAction('new')
-    .setEntityId(null)
-    %}
-{% set url_popup_fav_lines_start = ea_url()
-    .setController('App\\Controller\\App\\ReportLineAppCrudController')
-    .setAction('new')
-    .setEntityId(null)
-    %}
- {% set url_popup_fav_end = ea_url()
-    .setController('App\\Controller\\App\\ReportLineAppCrudController')
-    .setAction('new')
-    .setEntityId(null)
-    %}
-{% set url_popup_fav_lines_end = ea_url()
-    .setController('App\\Controller\\App\\ReportLineAppCrudController')
-    .setAction('new')
-    .setEntityId(null)
-    %}
-{% set url_generateAmountAction = ea_url()
-    .setController('App\\Controller\\App\\ReportLineAppCrudController')
-    .setAction('generateAmountAction')
-    .setEntityId(null)
-    %}
+{% set url_popup_fav_start = path('app_report_line_favorite_addresses') %}
+{% set url_popup_fav_lines_start = path('app_report_line_favorite_addresses') %}
+{% set url_popup_fav_end = path('app_report_line_favorite_addresses') %}
+{% set url_popup_fav_lines_end = path('app_report_line_favorite_addresses') %}
+{% set url_generateAmountAction = path('app_report_line_amount') %}
     
 <script>
     const url_vehicule_change_type = '{{ url_vehicule_change_type|raw }}'
