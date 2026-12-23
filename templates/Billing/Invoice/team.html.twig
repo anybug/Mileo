@@ -3,7 +3,7 @@
     document.extra : planName, priceTiers, members, adminFloorApplied
 #}
 {% extends 'Billing/Invoice/_content.html.twig' %}
-{% import 'Billing/Invoice/_macros.html.twig' as ui %}
+{% import 'Pdf/_macros.html.twig' as ui %}
 
 {% block intro %}
 {% set extra = document.extra %}

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Billing\Document;
+namespace App\Service\Pdf;
 
 /**
- * Charte des factures. TCPDF ne gère qu'un sous-ensemble de CSS (styles en
+ * Charte commune des PDF Mileo (factures, fiches kilométriques). TCPDF ne gère qu'un sous-ensemble de CSS (styles en
  * ligne sur tableaux) : les couleurs sont donc injectées dans les templates.
  */
-final class InvoiceTheme
+final class PdfTheme
 {
     public const COLORS = [
         'primary' => '#6174D1',

@@ -11,7 +11,7 @@
 #}
 {% set invoice = ea.entity.instance %}
 {% set document = field.formattedValue %}
-{% set theme = constant('App\\Service\\Billing\\Document\\InvoiceTheme::COLORS') %}
+{% set theme = constant('App\\Service\\Pdf\\PdfTheme::COLORS') %}
 {% set isCustomerView = field.customOptions.get('audience') == 'customer' %}
 
 {% macro money(amount) -%}

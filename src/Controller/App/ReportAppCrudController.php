@@ -15,10 +15,11 @@ use App\Form\AssistantAIType;
 use App\Form\ReportTotalScaleType;
 use App\Service\CalendarReportImporter;
 use App\Service\MistralApiService;
+use App\Service\Report\Pdf\ReportPdfDocumentFactory;
+use App\Service\Report\Pdf\ReportPdfRenderer;
 use App\Service\ReportService;
 use App\Service\TripDuplicationService;
 use App\Service\XlsxExporter;
-use App\Utils\ReportPdf;
 use App\Validator\Constraints\NewReport;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -960,22 +961,22 @@ class ReportAppCrudController extends AbstractCrudController
         return parent::edit($context);
     }
 
-    public function generatePdf(AdminContext $context)
-    {
+    public function generatePdf(
+        AdminContext $context,
+        ReportPdfDocumentFactory $documentFactory,
+        ReportPdfRenderer $pdfRenderer,
+    ): Response {
         $report = $context->getEntity()->getInstance();
-        $pdf = new ReportPdf();
-        $period = [$report->getStartDate()->format('F'), $report->getStartDate()->format('Y')];
+        $document = $documentFactory->createForMonth($report);
 
-        $pdfContent = $pdf->generatePdf([$report], $period, 'month');
-
-        return new Response($pdfContent, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$pdf->generateFilename().'"'
-        ]);
+        return $this->pdfResponse($pdfRenderer->render($document), $document->filename);
     }
 
-    public function generatePdfPerYear(AdminContext $context)
-    {
+    public function generatePdfPerYear(
+        AdminContext $context,
+        ReportPdfDocumentFactory $documentFactory,
+        ReportPdfRenderer $pdfRenderer,
+    ): Response {
         $entityManager = $this->container->get('doctrine')->getManagerForClass(Report::class);
 
         $period = $context->getRequest()->query->all()['filters']["Period"]['value'] ?? false;
@@ -991,13 +992,16 @@ class ReportAppCrudController extends AbstractCrudController
             throw new \Exception("Aucun rapport trouvé pour cette année fiscale.");
         }
 
-        // Génération PDF
-        $pdf = new ReportPdf();
-        $pdfContent = $pdf->generatePdf($reports,$period,'year');
+        $document = $documentFactory->createForPeriod($reports, $period[0], $period[1]);
 
+        return $this->pdfResponse($pdfRenderer->render($document), $document->filename);
+    }
+
+    private function pdfResponse(string $pdfContent, string $filename): Response
+    {
         return new Response($pdfContent, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$pdf->generateFilename().'"'
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 

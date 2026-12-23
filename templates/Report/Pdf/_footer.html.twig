@@ -1,0 +1,13 @@
+{# Pied de page répété sur chaque page : nom, période, date de génération + pagination. #}
+<table border="0" cellspacing="0" cellpadding="1" width="100%" style="color:{{ theme.muted }};">
+    <tr>
+        <td colspan="2" align="center" style="border-top:0.5px solid {{ theme.border }};">
+            {{ document.userName }} – {{ document.periodLabel }}
+            – générée le {{ generatedAt|date('d/m/Y à H:i') }}
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" style="font-style:italic;font-size:8pt;">Copyright Mileo {{ 'now'|date('Y') }}</td>
+        <td width="50%" align="right" style="font-style:italic;font-size:8pt;">Page {{ pageNumber }}/{{ pageCount }}</td>
+    </tr>
+</table>

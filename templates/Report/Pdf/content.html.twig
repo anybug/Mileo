@@ -1,0 +1,110 @@
+{#
+    Contenu d'une fiche kilométrique, même charte que les factures.
+    Variables : document (ReportPdfDocument), theme (couleurs).
+#}
+{% import 'Pdf/_macros.html.twig' as ui %}
+
+{# --- Collaborateur & synthèse ---------------------------------------------- #}
+<table border="0" cellspacing="0" cellpadding="7">
+    <tr>
+        <td width="48%" style="border:1px solid {{ theme.border }};background-color:{{ theme.background }};">
+            {{ ui.box_title('CONDUCTEUR', theme) }}
+            <strong style="font-size:11pt;">{{ document.userName }}</strong><br>
+            Période : <strong>{{ document.periodLabel }}</strong>
+        </td>
+        <td width="4%"></td>
+        <td width="48%" style="border:1px solid {{ theme.primary }};background-color:{{ theme.primaryLight }};">
+            {{ ui.box_title('SYNTHÈSE', theme) }}
+            <table border="0" cellspacing="0" cellpadding="2">
+                <tr>
+                    <td width="55%">Distance totale</td>
+                    <td width="45%" align="right"><strong>{{ document.totalKm|number_format(0, ',', ' ') }} km</strong></td>
+                </tr>
+                <tr>
+                    <td width="55%">Indemnités kilométriques</td>
+                    <td width="45%" align="right"><strong>{{ ui.money(document.totalAmount) }}</strong></td>
+                </tr>
+                <tr>
+                    <td width="55%">Véhicules</td>
+                    <td width="45%" align="right"><strong>{{ document.vehicleTotals|length }}</strong></td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+{{ ui.spacer() }}
+
+{# --- Trajets, par véhicule ------------------------------------------------- #}
+{% set th = 'color:#FFFFFF;background-color:' ~ theme.primary ~ ';font-weight:bold;' %}
+{% set td = 'border-bottom:0.5px solid ' ~ theme.border ~ ';font-size:8.5pt;' %}
+{% for group in document.vehicleGroups %}
+    {% set vehicule = group.vehicule %}
+    <table border="0" cellspacing="0" cellpadding="4">
+        <thead>
+            <tr>
+                <td colspan="7" style="color:{{ theme.primary }};font-size:11pt;font-weight:bold;">
+                    {{ vehicule }}
+                    <span style="color:{{ theme.muted }};font-size:8.5pt;font-weight:normal;">
+                        – {{ vehicule.power }}{% if vehicule.kilometres %} – {{ vehicule.kilometres|number_format(0, ',', ' ') }} km au compteur{% endif %}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th width="11%" align="center" style="{{ th }}">Date</th>
+                <th width="21%" style="{{ th }}">Départ</th>
+                <th width="21%" style="{{ th }}">Arrivée</th>
+                <th width="20%" style="{{ th }}">Motif</th>
+                <th width="11%" align="right" style="{{ th }}">Distance</th>
+                <th width="6%" align="center" style="{{ th }}">A/R</th>
+                <th width="10%" align="right" style="{{ th }}">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in group.lines %}
+                <tr nobr="true">
+                    <td width="11%" align="center" style="{{ td }}">{{ line.travelDate|date('d/m/Y') }}</td>
+                    <td width="21%" style="{{ td }}">{{ line.startAdress }}</td>
+                    <td width="21%" style="{{ td }}">{{ line.endAdress }}</td>
+                    <td width="20%" style="{{ td }}color:{{ theme.muted }};">{{ line.comment|nl2br }}</td>
+                    <td width="11%" align="right" style="{{ td }}">{{ line.km }} km</td>
+                    <td width="6%" align="center" style="{{ td }}">
+                        <img height="12" src="{{ pdf_image(line.isReturn ? 'img/icons/validated_pdf.png' : 'img/icons/unvalidated_pdf.png') }}">
+                    </td>
+                    <td width="10%" align="right" style="{{ td }}"><strong>{{ line.kmTotal }} km</strong></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {{ ui.spacer() }}
+{% endfor %}
+
+{# --- Récapitulatif par véhicule & totaux ----------------------------------- #}
+{% set highlight = 'color:' ~ theme.primary ~ ';background-color:' ~ theme.primaryLight ~ ';border-top:1px solid ' ~ theme.primary ~ ';font-size:11pt;font-weight:bold;' %}
+<table nobr="true" border="0" cellspacing="0" cellpadding="5">
+    <tr>
+        <td colspan="3" style="color:{{ theme.primary }};font-size:12pt;font-weight:bold;">Récapitulatif</td>
+    </tr>
+    <tr>
+        <th width="64%" style="{{ th }}">Véhicule et barème appliqué</th>
+        <th width="18%" align="right" style="{{ th }}">Distance</th>
+        <th width="18%" align="right" style="{{ th }}">Indemnités</th>
+    </tr>
+    {% for total in document.vehicleTotals %}
+        {% set vehicule = total.vehicule %}
+        <tr>
+            <td width="64%" style="border-bottom:1px solid {{ theme.border }};">
+                <strong>{{ vehicule }}</strong><br>
+                <span style="color:{{ theme.muted }};font-size:8pt;">
+                    {{ vehicule.power }} : {{ vehicule.scale }}{% if vehicule.isElectric %} +20 % (véhicule électrique){% endif %}
+                </span>
+            </td>
+            <td width="18%" align="right" style="border-bottom:1px solid {{ theme.border }};">{{ total.km|number_format(0, ',', ' ') }} km</td>
+            <td width="18%" align="right" style="border-bottom:1px solid {{ theme.border }};">{{ ui.money(total.amount) }}</td>
+        </tr>
+    {% endfor %}
+    <tr>
+        <td width="64%" align="right" style="{{ highlight }}">Total</td>
+        <td width="18%" align="right" style="{{ highlight }}">{{ document.totalKm|number_format(0, ',', ' ') }} km</td>
+        <td width="18%" align="right" style="{{ highlight }}">{{ ui.money(document.totalAmount) }}</td>
+    </tr>
+</table>

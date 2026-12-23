@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Billing\Document;
 
+use App\Service\Pdf\HtmlTcpdf;
+use App\Service\Pdf\PdfTheme;
 use Twig\Environment;
 
 /**
@@ -23,7 +25,6 @@ final class InvoicePdfRenderer
 
     public function __construct(
         private readonly Environment $twig,
-        private readonly string $projectDir,
     ) {
     }
 
@@ -31,11 +32,10 @@ final class InvoicePdfRenderer
     {
         $context = [
             'document' => $document,
-            'logoPath' => $this->projectDir.'/assets/img/logo.png',
-            'theme' => InvoiceTheme::COLORS,
+            'theme' => PdfTheme::COLORS,
         ];
 
-        $pdf = new InvoiceTcpdf('P', 'mm', 'A4', true, 'UTF-8');
+        $pdf = new HtmlTcpdf('P', 'mm', 'A4', true, 'UTF-8');
 
         $pdf->SetCreator('Mileo');
         $pdf->SetAuthor('Mileo');
