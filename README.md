@@ -15,19 +15,16 @@ Mileo est une application de calculs d'indémnités kilométriques simple et rap
 ## Pré-requis
 
 - Composer
-- PHP 8.2+
-- Apache
+- PHP 8.4+
+- Apache ou Nginx
 - MariaDB 10+
 
 ## Stack de développement
 
-- Symfony 6
-- PHP 8.2
+- Symfony 6.4
 - EasyAdminBundle 4
-- JQuery (refonte Vanilla dans la roadmap)
 - CSS natif + Bootstrap (intégré à Easyadmin)
 - AssetMapper
-
 
 ## Installation
 
@@ -59,7 +56,7 @@ Exemple de fichier .env minimal :
 ```
 APP_ENV=prod
 # Voir : https://symfony.com/doc/current/doctrine.html
-DATABASE_URL="mysql://db_user:your_password@127.0.0.1:3306/db_name"
+DATABASE_URL="mysql://db_user:your_password@127.0.0.1:3306/db_name?serverVersion=mariadb-10.xx&charset=utf8""
 ```
 D'autres variables optionnelles sont présentes dans le fichier .env, elles correspondent en majorité à des clés API. Si elles ne sont pas définies ou si elles sont factices, les fonctionnalités de d’autocomplétion d’adresse, calcul de distance et paiement en ligne de l'application ne fonctionneront pas.
 
