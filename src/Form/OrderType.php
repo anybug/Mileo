@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Order;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Regex;
@@ -53,7 +54,33 @@ class OrderType extends AbstractType
                 'attr' => [
                     'class' => 'form-control-lg',
                 ],
+            ])
+            // Non mappé : le SIRET est porté par le compte (User::$siret),
+            // repris lors de l'émission de la facture.
+            ->add('siret', TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => 'SIRET',
+                'data' => $options['siret'],
+                'help' => 'Requis par la législation de la facturation électronique',
+                'attr' => [
+                    'class' => 'form-control-lg',
+                    'inputmode' => 'numeric',
+                    'maxlength' => 17,
+                ],
+                'constraints' => [
+                    new Regex(
+                        pattern: '/^\d{14}$/',
+                        message: 'Le numéro SIRET doit contenir exactement 14 chiffres.',
+                    ),
+                ],
             ]);
+
+        // Tolère la saisie avec espaces (« 123 456 789 00012 »).
+        $builder->get('siret')->addModelTransformer(new CallbackTransformer(
+            static fn (?string $value): ?string => $value,
+            static fn (?string $value): ?string => $value === null ? null : (preg_replace('/\s+/', '', $value) ?: null),
+        ));
 
         if ($options['allow_referral_code']) {
             $builder->add('referralCode', TextType::class, [
@@ -83,11 +110,14 @@ class OrderType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Order::class,
             'allow_referral_code' => false,
+            'siret' => null,
         ]);
+
+        $resolver->setAllowedTypes('siret', ['null', 'string']);
 
         $resolver->setAllowedTypes(
             'allow_referral_code',
             'bool'
         );
     }
-}
+}

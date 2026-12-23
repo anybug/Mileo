@@ -56,16 +56,12 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class UserAppCrudController extends AbstractCrudController
 {
-    private $passwordHasher;
-    private AdminUrlGenerator $adminUrlGenerator;
 
     public function __construct(
-        UserPasswordHasherInterface $passwordHasher, 
-        AdminUrlGenerator $adminUrlGenerator,
-    ) {
-        $this->passwordHasher = $passwordHasher;
-        $this->adminUrlGenerator = $adminUrlGenerator;
-    }
+        private readonly UserPasswordHasherInterface $passwordHasher, 
+        private readonly AdminUrlGenerator $adminUrlGenerator,
+    ) 
+    {}
     
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
@@ -235,6 +231,7 @@ class UserAppCrudController extends AbstractCrudController
             $order->setBillingCity($user->getCity());
         }
 
+
         $order->setUser($user);
         $order->setPlan($plan);
         $order->setProductName($plan->getName());
@@ -248,6 +245,7 @@ class UserAppCrudController extends AbstractCrudController
             $order,
             [
                 'allow_referral_code' => $isFirstProSubscription,
+                'siret' => $user->getSiret(),
             ]
         );
 
@@ -304,6 +302,9 @@ class UserAppCrudController extends AbstractCrudController
 
             $order->setReferralSponsor($sponsor);
             $order->setStatus('pending');
+
+            // Le SIRET est conservé sur le compte (utilisé par la facture)
+            $user->setSiret($form->get('siret')->getData());
 
             $manager->persist($order);
             $manager->flush();
