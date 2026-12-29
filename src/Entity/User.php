@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Entity\Subscription;
 use App\Enum\CalendarSyncMode;
+use App\Enum\PlanCode;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -690,24 +691,79 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function hasValidSubscription(): bool
+    /**
+     * L'abonnement qui régit réellement l'utilisateur.
+     *
+     * `managedBy` porte l'encadrement (accès aux données) ; le financement
+     * se lit sur l'existence d'un abonnement propre :
+     *   1. abonnement propre valide (Pro, client Cabinet autonome) ;
+     *   2. sinon abonnement du manager valide (Team, client Cabinet financé) ;
+     *   3. sinon le moins mauvais disponible (propre, à défaut celui du manager),
+     *      pour pouvoir afficher une échéance passée.
+     *
+     * Même ordre que PlanResolver, sans le repli FREE (qui exige le repository).
+     */
+    public function getEffectiveSubscription(): ?Subscription
     {
-        if($this->getSubscription() && $this->getSubscription()->isValid())
-        {
-            return true;
+        $own = $this->subscription;
+
+        if (null !== $own && $own->isValid()) {
+            return $own;
         }
 
-        return false;    
+        $inherited = $this->managedBy?->getSubscription();
+
+        if (null !== $inherited && $inherited->isValid()) {
+            return $inherited;
+        }
+
+        return $own ?? $inherited;
+    }
+
+    /**
+     * Les droits de l'utilisateur sont-ils financés par son manager ?
+     * Vrai pour un collaborateur Team (sans abonnement propre) ou un client
+     * Cabinet couvert par le cabinet ; faux pour un client Cabinet autonome
+     * dont l'abonnement propre est en cours.
+     */
+    public function isFundedByManager(): bool
+    {
+        if (null === $this->managedBy) {
+            return false;
+        }
+
+        return null === $this->subscription
+            || $this->getEffectiveSubscription() !== $this->subscription;
+    }
+
+    /**
+     * L'utilisateur détient-il un abonnement de structure (Team, Cabinet) ?
+     * Un tel abonnement ne doit jamais être écrasé par un achat Pro.
+     */
+    public function holdsOrganizationSubscription(): bool
+    {
+        return in_array(
+            $this->subscription?->getPlan()?->getCode(),
+            [PlanCode::TEAM, PlanCode::CABINET],
+            true
+        );
+    }
+
+    /** Peut-il souscrire ou renouveler lui-même un abonnement Pro ? */
+    public function canSubscribeToPro(): bool
+    {
+        return !$this->isFundedByManager()
+            && !$this->holdsOrganizationSubscription();
+    }
+
+    public function hasValidSubscription(): bool
+    {
+        return $this->getEffectiveSubscription()?->isValid() ?? false;
     }
 
     public function hasExpiringSubscription(): bool
     {
-        if($this->getSubscription() && $this->getSubscription()->isWarning())
-        {
-            return true;
-        }
-
-        return false;    
+        return (bool) $this->getEffectiveSubscription()?->isWarning();
     }
 
     public function getResetToken(): ?string
@@ -1048,6 +1104,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getSubscriptionEndDate(): ?\DateTimeImmutable
     {
         return $this->subscription?->getSubscriptionEnd();
+    }
+
+    /** Libellé d'échéance de l'abonnement propre (listes admin). */
+    public function getSubscriptionStatusLabel(): string
+    {
+        $subscription = $this->subscription;
+
+        if (null === $subscription) {
+            return '—';
+        }
+
+        if ($subscription->isOpenEnded()) {
+            return 'Sans échéance';
+        }
+
+        $lastDay = $subscription->getLastAccessDay()?->format('d/m/Y');
+
+        return $subscription->isValid()
+            ? sprintf('Résilié, accès jusqu’au %s', $lastDay)
+            : sprintf('Terminé le %s', $lastDay);
     }
 
     public function getMonthlyCollaboratorsCount(

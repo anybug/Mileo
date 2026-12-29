@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Controller\App\DashboardAppController;
 use App\Controller\App\UserAppCrudController;
 use App\Entity\Subscription;
+use App\Enum\PlanCode;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
@@ -79,7 +80,18 @@ class SubscriptionEndedCommand extends Command
                 continue;
             }
 
+            /*
+             * Utilisateur financé par son manager (Team, client Cabinet couvert) :
+             * son ancien abonnement propre a expiré mais ses droits viennent du
+             * manager ; un mail « renouvelez » avec lien Pro serait trompeur.
+             */
+            if ($user->isFundedByManager()) {
+                continue;
+            }
+
             $isTrial = $subscription->isTrial();
+            $isTeam = !$isTrial
+                && PlanCode::TEAM === $subscription->getPlan()?->getCode();
 
             $expiredAt = $isTrial
                 ? $subscription->getTrialEndsAt()
@@ -95,9 +107,12 @@ class SubscriptionEndedCommand extends Command
                 ? 'Votre période d’essai Mileo est terminée'
                 : 'Votre abonnement Mileo est arrivé à expiration';
 
-            $template = $isTrial
-                ? 'Emails/trialExpired.html.twig'
-                : 'Emails/subscriptionExpired.html.twig';
+            $template = match (true) {
+                $isTrial => 'Emails/trialExpired.html.twig',
+                // Pas de lien vers l'offre Pro : la réactivation Team passe par nous.
+                $isTeam => 'Emails/subscriptionExpired_team.html.twig',
+                default => 'Emails/subscriptionExpired.html.twig',
+            };
 
             $email = (new TemplatedEmail())
                 ->to(new Address($user->getEmail()))
@@ -108,6 +123,7 @@ class SubscriptionEndedCommand extends Command
                     'url' => $url,
                     'planName' => $planName,
                     'expiredAt' => $expiredAt,
+                    'expiresAt' => $isTeam ? $subscription->getLastAccessDay() : $expiredAt,
                     'isTrial' => $isTrial,
                 ]);
 

@@ -89,9 +89,10 @@ final class WarningSubscriptionEndCommand extends Command
 
                 [$subject, $template] = $mailDefinition;
 
+                // Dernier jour d'accès inclus (subscription_end est exclusive).
                 $expiresAt = $subscription->isTrial()
                     ? $subscription->getTrialEndsAt()
-                    : $subscription->getSubscriptionEnd();
+                    : $subscription->getLastAccessDay();
 
                 $warningType = $subscription->isTrial()
                     ? 'trial'

@@ -5,7 +5,6 @@ namespace App\Controller\Team;
 use App\Controller\App\CalendarUserCrudController;
 use App\Controller\Team\Filter\inWorkforceFilter;
 use App\Dto\CalendarConnectionData;
-use App\Entity\Subscription;
 use App\Entity\User;
 use App\Form\CalendarConnectionType;
 use App\Form\CollaboratorExitType;
@@ -392,7 +391,10 @@ class TeamUserCrudController extends AbstractCrudController
             $entityInstance->setManagedBy($me);
             $entityInstance->setRoles(['ROLE_USER']);
 
-            $this->copySubscriptionFromManager($entityInstance, $me);
+            /*
+             * Pas d'abonnement propre : les droits du collaborateur sont
+             * hérités de l'abonnement du manager (User::getEffectiveSubscription).
+             */
 
             $this->encodePassword($entityInstance);
 
@@ -422,28 +424,6 @@ class TeamUserCrudController extends AbstractCrudController
             $hash = $this->passwordHasher->hashPassword($user, $user->getPlainPassword());
             $user->setPassword($hash);
         }
-    }
-
-    private function copySubscriptionFromManager(User $member, User $manager): void
-    {
-        $managerSub = $manager->getSubscription();
-        if (!$managerSub) {
-            throw new \LogicException('Le manager n’a pas de subscription : impossible de créer un membre.');
-        }
-
-        if ($member->getSubscription()) {
-            return;
-        }
-
-        $sub = new Subscription();
-
-        $sub->setPlan($managerSub->getPlan());
-        $sub->setSubscriptionStart(clone $managerSub->getSubscriptionStart());
-        $sub->setSubscriptionEnd(clone $managerSub->getSubscriptionEnd());
-
-        $sub->setUser($member);
-
-        $member->setSubscription($sub);
     }
 
     private function getCalendarConnectionData(User $user): CalendarConnectionData

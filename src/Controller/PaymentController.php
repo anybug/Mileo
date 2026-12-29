@@ -42,7 +42,16 @@ class PaymentController extends AbstractController
     public function prepareAction(Payum $payum, int $order_id, EntityManagerInterface $manager)
     {
         $order = $manager->getRepository(Order::class)->find($order_id);
+        /** @var User $user */
         $user = $this->getUser();
+
+        // Même règle que UserAppCrudController::subscriptionForm, avant tout débit.
+        if (!$user->canSubscribeToPro()) {
+            throw $this->createAccessDeniedException(
+                'Cet utilisateur ne peut pas souscrire d’abonnement Pro.'
+            );
+        }
+
         $gatewayName = 'stripe_checkout_session';
         $storage = $payum->getStorage(Payment::class);
         $payment = $storage->create();
@@ -121,6 +130,19 @@ class PaymentController extends AbstractController
             $plan = $order->getPlan();
 
             $isFirstProSubscription = !$user->hasAlreadySubscribedToPro();
+
+            /*
+             * Garde-fou : un abonnement Team / Cabinet ne doit jamais être
+             * remplacé par un Pro. prepareAction() bloque déjà en amont ;
+             * arriver ici signifie un paiement à rembourser manuellement.
+             */
+            if ($user->holdsOrganizationSubscription()) {
+                throw new \LogicException(sprintf(
+                    'Paiement Pro (commande %d) reçu pour un titulaire d’abonnement %s : abonnement non modifié, remboursement à prévoir.',
+                    $order->getId(),
+                    $user->getSubscription()?->getPlan()?->getName() ?? '?'
+                ));
+            }
 
             $subscription = $user->getSubscription();
 

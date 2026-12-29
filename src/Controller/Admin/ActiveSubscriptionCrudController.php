@@ -88,7 +88,8 @@ final class ActiveSubscriptionCrudController extends AbstractCrudController
 
         return parent::createIndexQueryBuilder($search, $entity, $fields, $filters)
             ->andWhere('entity.subscription_start <= :now')
-            ->andWhere('entity.subscription_end > :now')
+            // NULL = sans échéance (Team actif jusqu'à résiliation)
+            ->andWhere('entity.subscription_end IS NULL OR entity.subscription_end > :now')
             ->setParameter('now', $now);
     }
 }

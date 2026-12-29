@@ -26,8 +26,14 @@ class Subscription
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $subscription_start;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private \DateTimeImmutable $subscription_end;
+    /**
+     * Date de fin de l'abonnement, exclusive.
+     *
+     * NULL = abonnement sans échéance, actif jusqu'à résiliation (Team) :
+     * la date de fin n'est posée qu'au moment de la résiliation.
+     */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $subscription_end = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $trialEndsAt = null;
@@ -83,11 +89,65 @@ class Subscription
     {
         $at ??= new \DateTimeImmutable();
 
-        return $at >= $this->getSubscriptionStart() && $at < $this->getSubscriptionEnd();
+        if ($at < $this->getSubscriptionStart()) {
+            return false;
+        }
+
+        return $this->isOpenEnded() || $at < $this->getSubscriptionEnd();
+    }
+
+    /** Abonnement sans échéance (actif jusqu'à résiliation). */
+    public function isOpenEnded(): bool
+    {
+        return null === $this->subscription_end;
+    }
+
+    /**
+     * Résilie un abonnement sans échéance : l'accès reste ouvert jusqu'à la
+     * fin (incluse) du jour $lastDay.
+     */
+    public function cancel(\DateTimeImmutable $lastDay): static
+    {
+        $this->subscription_end = $lastDay->setTime(0, 0)->modify('+1 day');
+        $this->resetWarningMails();
+        $this->expiredMailSentAt = null;
+
+        return $this;
+    }
+
+    /** Annule une résiliation : l'abonnement redevient sans échéance. */
+    public function reactivate(): static
+    {
+        $this->subscription_end = null;
+        $this->resetWarningMails();
+        $this->expiredMailSentAt = null;
+
+        return $this;
+    }
+
+    /**
+     * Dernier jour d'accès (inclus), pour l'affichage.
+     * subscription_end est exclusive : une résiliation au 31/01 est stockée au 01/02 00:00.
+     */
+    public function getLastAccessDay(): ?\DateTimeImmutable
+    {
+        $end = $this->getSubscriptionEnd();
+
+        if (null === $end) {
+            return null;
+        }
+
+        return '00:00:00' === $end->format('H:i:s')
+            ? $end->modify('-1 day')
+            : $end;
     }
     
     public function isWarning()
     {
+        if ($this->isOpenEnded()) {
+            return false;
+        }
+
         $now = new \DateTime("now");
         $warning = new \DateTime($this->getSubscriptionEnd()->format("Y-m-d"));
         $warning->modify('-1 month');
@@ -101,6 +161,10 @@ class Subscription
     
     public function isWarningMail()
     {
+        if ($this->isOpenEnded()) {
+            return false;
+        }
+
         $now = new \DateTime("now");
         $date = new \DateTime($now->format("Y-m-d"));
         $warning = new \DateTime($this->getSubscriptionEnd()->format("Y-m-d"));
@@ -114,6 +178,10 @@ class Subscription
     }
 
     public function getNumberDays(){
+        if ($this->isOpenEnded()) {
+            return null;
+        }
+
         $now = time(); // or your date as well
         $your_date = strtotime($this->getSubscriptionEnd()->format("Y-m-d"));
         $datediff = $your_date - $now;
@@ -122,6 +190,9 @@ class Subscription
     }
 
     public function getProgressValue(){
+        if ($this->isOpenEnded()) {
+            return 100;
+        }
 
         $value = $this->getNumberDays()/360*100 ;
         return $value;
@@ -134,8 +205,12 @@ class Subscription
     }*/
 
     /** Nombre de jours avant expiration (négatif si déjà expiré). Pratique pour les nudges. */
-    public function daysUntilExpiry(?\DateTimeImmutable $at = null): int
+    public function daysUntilExpiry(?\DateTimeImmutable $at = null): ?int
     {
+        if ($this->isOpenEnded()) {
+            return null;
+        }
+
         $at ??= new \DateTimeImmutable();
 
         return (int) $at->diff($this->getSubscriptionEnd())->format('%r%a');
@@ -158,7 +233,7 @@ class Subscription
         return $this->subscription_end;
     }
 
-    public function setSubscriptionEnd(\DateTimeImmutable $subscription_end): static
+    public function setSubscriptionEnd(?\DateTimeImmutable $subscription_end): static
     {
         $this->subscription_end = $subscription_end;
 
@@ -241,7 +316,12 @@ class Subscription
 
         $currentEnd = $this->getSubscriptionEnd();
 
-        $baseDate = $currentEnd !== null && $currentEnd > $now
+        // Abonnement sans échéance : rien à prolonger.
+        if (null === $currentEnd) {
+            return $this;
+        }
+
+        $baseDate = $currentEnd > $now
             ? $currentEnd
             : $now;
 

@@ -12,8 +12,9 @@ use App\Repository\PlanRepository;
  * Ce service vit ici (et non sur l'entité User) parce que le repli vers FREE
  * a besoin de PlanRepository, et une entité ne doit pas dépendre d'un repository.
  *
- * À ne pas confondre avec User::hasValidSubscription(), qui reste un booléen
- * pur graphe d'objets sur l'entité (utilisé par les gates canAdd/canUse*).
+ * Même priorité que User::getEffectiveSubscription() (pur graphe d'objets,
+ * utilisé par hasValidSubscription() et les gates canAdd/canUse*) ; ce service
+ * y ajoute le repli FREE et le calcul à une date donnée.
  */
 final class PlanResolver
 {

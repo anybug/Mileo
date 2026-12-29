@@ -2,18 +2,20 @@
     <p>Bonjour {{ user.getFirstName() }} {{ user.getLastName() }},</p>
 
     <p>
-        Votre abonnement <strong>Mileo Team</strong> arrive prochainement à expiration.
+        Suite à sa résiliation, votre abonnement <strong>Mileo Team</strong>
+        prendra fin après le
+        <strong>{{ expiresAt|format_datetime(locale='fr', pattern='dd MMMM YYYY') }}</strong>.
     </p>
 
     <p>
-        Il prendra fin le
-        <strong>{{ expiresAt|format_datetime(locale='fr', pattern='dd MMMM YYYY') }}</strong>.
-        Pour conserver l’accès de votre équipe à Mileo et à l’ensemble de ses fonctionnalités,
-        pensez à renouveler votre abonnement.
+        Passé cette date, vous et vos collaborateurs conserverez l’accès à Mileo
+        avec les fonctionnalités de la version gratuite.
     </p>
 
-    <p>Gérer ou renouveler votre abonnement :</p>
-    <p><a href="{{ url }}">Voir les offres</a></p>
+    <p>
+        Vous souhaitez finalement poursuivre ? Il suffit de répondre à cet e-mail
+        pour que nous annulions la résiliation.
+    </p>
 
     <p>
         L'équipe

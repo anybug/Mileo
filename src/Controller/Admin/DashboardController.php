@@ -230,7 +230,7 @@ class DashboardController extends AbstractDashboardController
                 'SUM(
                     CASE
                         WHEN s.subscription_start <= :now
-                        AND s.subscription_end >= :in31Days
+                        AND (s.subscription_end IS NULL OR s.subscription_end >= :in31Days)
                         THEN 1
                         ELSE 0
                     END

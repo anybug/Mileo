@@ -7,7 +7,10 @@ use App\Enum\PlanCode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use App\Entity\Subscription;
+use App\Form\SubscriptionCancellationType;
 use App\Repository\PlanRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -29,6 +32,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -38,6 +43,8 @@ class UserTeamCrudController extends AbstractCrudController
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher,
         private PlanRepository $planRepository,
+        private readonly AdminUrlGenerator $adminUrlGenerator,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -62,13 +69,42 @@ class UserTeamCrudController extends AbstractCrudController
                 ]);
             });
 
+        $cancelSubscription = Action::new(
+            'cancelSubscription',
+            'Résilier l’abonnement',
+            'fa-solid fa-ban'
+        )
+            ->linkToCrudAction('cancelSubscription')
+            ->asDangerAction()
+            ->displayIf(static fn (User $user): bool =>
+                (bool) $user->getSubscription()?->isOpenEnded()
+            );
+
+        $reactivateSubscription = Action::new(
+            'reactivateSubscription',
+            'Annuler la résiliation',
+            'fa-solid fa-rotate-left'
+        )
+            ->linkToCrudAction('reactivateSubscription')
+            ->addCssClass('btn btn-success')
+            ->askConfirmation(
+                'L’abonnement Team redeviendra actif sans échéance, y compris s’il a déjà pris fin. Continuer ?',
+                'Réactiver'
+            )
+            ->displayIf(static fn (User $user): bool =>
+                null !== $user->getSubscription()
+                && !$user->getSubscription()->isOpenEnded()
+            );
+
         return $actions
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->update(Crud::PAGE_INDEX, Action::DETAIL, static fn (Action $action) => $action
                 ->setLabel('View profile')
                 ->setIcon('fa-solid fa-eye')
             )
-            ->add(Crud::PAGE_INDEX, $impersonate);
+            ->add(Crud::PAGE_INDEX, $impersonate)
+            ->add(Crud::PAGE_DETAIL, $cancelSubscription)
+            ->add(Crud::PAGE_DETAIL, $reactivateSubscription);
     }
 
     public function createIndexQueryBuilder(
@@ -94,6 +130,7 @@ class UserTeamCrudController extends AbstractCrudController
             yield EmailField::new('email', 'E-mail address');
             yield IntegerField::new('monthlyCollaboratorsCount', 'Team members')
                 ->setTextAlign('center');
+            yield TextField::new('subscriptionStatusLabel', 'Subscription');
             yield DateTimeField::new('last_login', 'Last login');
             yield BooleanField::new('is_active', 'Profile enabled');
 
@@ -129,7 +166,7 @@ class UserTeamCrudController extends AbstractCrudController
                 ->setIcon('fa-solid fa-file-invoice-dollar');
 
             yield DateTimeField::new('subscriptionStartDate', 'Subscription start');
-            yield DateTimeField::new('subscriptionEndDate', 'Subscription end');
+            yield TextField::new('subscriptionStatusLabel', 'Subscription end');
             yield IntegerField::new('monthlyCollaboratorsCount', 'Active members this month');
 
             yield FormField::addTab('Summary', 'fa fa-chart-column');
@@ -221,14 +258,13 @@ class UserTeamCrudController extends AbstractCrudController
             throw new \LogicException('The TEAM plan could not be found.');
         }
 
-        $subscriptionStart = new \DateTimeImmutable('today');
-
+        // Team : abonnement sans échéance, actif jusqu'à résiliation.
         $subscription = new Subscription();
         $subscription
             ->setUser($entityInstance)
             ->setPlan($teamPlan)
-            ->setSubscriptionStart($subscriptionStart)
-            ->setSubscriptionEnd($subscriptionStart->modify('+1 year'));
+            ->setSubscriptionStart(new \DateTimeImmutable('today'))
+            ->setSubscriptionEnd(null);
 
         $entityInstance->setSubscription($subscription);
 
@@ -242,6 +278,115 @@ class UserTeamCrudController extends AbstractCrudController
         $this->encodePassword($entityInstance);
 
         parent::updateEntity($entityManager, $entityInstance);
+    }
+
+    #[AdminRoute(
+        path: '/{entityId}/resilier-abonnement',
+        name: 'cancel_team_subscription'
+    )]
+    public function cancelSubscription(Request $request): Response
+    {
+        $manager = $this->findTeamHolder($request);
+        $subscription = $manager->getSubscription();
+
+        if (null === $subscription || !$subscription->isOpenEnded()) {
+            $this->addFlash('warning', 'Cet abonnement est déjà résilié.');
+
+            return $this->redirectToManagerDetail($manager);
+        }
+
+        $form = $this->createForm(
+            SubscriptionCancellationType::class,
+            ['lastDay' => new \DateTimeImmutable('last day of this month')],
+        );
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var array{lastDay: \DateTimeImmutable} $data */
+            $data = $form->getData();
+
+            $subscription->cancel($data['lastDay']);
+            $this->entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                sprintf(
+                    'Abonnement Team de %s résilié : accès jusqu’au %s inclus.',
+                    (string) $manager,
+                    $data['lastDay']->format('d/m/Y')
+                )
+            );
+
+            return $this->redirectToManagerDetail($manager);
+        }
+
+        return $this->render('Admin/UserManager/cancel_subscription.html.twig', [
+            'manager' => $manager,
+            'form' => $form,
+        ]);
+    }
+
+    #[AdminRoute(
+        path: '/{entityId}/reactiver-abonnement',
+        name: 'reactivate_team_subscription'
+    )]
+    public function reactivateSubscription(Request $request): Response
+    {
+        $manager = $this->findTeamHolder($request);
+        $subscription = $manager->getSubscription();
+
+        if (null === $subscription || $subscription->isOpenEnded()) {
+            $this->addFlash('warning', 'Cet abonnement n’est pas résilié.');
+
+            return $this->redirectToManagerDetail($manager);
+        }
+
+        $subscription->reactivate();
+        $this->entityManager->flush();
+
+        $this->addFlash(
+            'success',
+            sprintf('Abonnement Team de %s réactivé, sans échéance.', (string) $manager)
+        );
+
+        return $this->redirectToManagerDetail($manager);
+    }
+
+    private function findTeamHolder(Request $request): User
+    {
+        $entityId = $request->attributes->get('entityId')
+            ?? $request->query->get('entityId');
+
+        if (!is_scalar($entityId) || !ctype_digit((string) $entityId)) {
+            throw $this->createNotFoundException('Identifiant du manager invalide.');
+        }
+
+        $manager = $this->entityManager
+            ->getRepository(User::class)
+            ->find((int) $entityId);
+
+        if (
+            !$manager instanceof User
+            || null !== $manager->getManagedBy()
+            || PlanCode::TEAM !== $manager->getSubscription()?->getPlan()?->getCode()
+        ) {
+            throw $this->createNotFoundException('Titulaire d’abonnement Team introuvable.');
+        }
+
+        return $manager;
+    }
+
+    private function redirectToManagerDetail(User $manager): Response
+    {
+        return $this->redirect(
+            (clone $this->adminUrlGenerator)
+                ->unsetAll()
+                ->setController(self::class)
+                ->setAction(Crud::PAGE_DETAIL)
+                ->setEntityId($manager->getId())
+                ->generateUrl()
+        );
     }
 
     private function encodePassword(User $user): void

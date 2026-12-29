@@ -33,6 +33,12 @@ class UserFirstSubscriptionSubscriber implements EventSubscriberInterface
             return;
         }
 
+        // Utilisateur encadré (Team, Cabinet) : ses droits viennent du manager,
+        // un abonnement FREE propre masquerait l'abonnement hérité.
+        if (null !== $user->getManagedBy()) {
+            return;
+        }
+
         // Plan gratuit
         $plan = $this->em->getRepository(Plan::class)->findByCode(PlanCode::FREE);
 

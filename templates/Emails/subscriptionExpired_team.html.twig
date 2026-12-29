@@ -1,0 +1,19 @@
+<body>
+    <p>Bonjour {{ user.getFirstName() }} {{ user.getLastName() }},</p>
+
+    <p>
+        Votre abonnement <strong>Mileo Team</strong> a pris fin après le
+        <strong>{{ expiresAt|format_datetime(locale='fr', pattern='dd MMMM YYYY') }}</strong>.
+    </p>
+
+    <p>
+        Vous et vos collaborateurs conservez l’accès à Mileo avec les
+        fonctionnalités de la version gratuite ; l’historique reste consultable.
+    </p>
+
+    <p>
+        Pour réactiver l’abonnement de votre équipe, il suffit de répondre à cet e-mail.
+    </p>
+
+    <p>L'équipe <span style="font-size: 20px; font-weight: bold; color: #6174d1 !important;"><font color="#6174d1">Mil</font></span><span style="font-size: 20px; font-weight: bold;color: #242F51 !important;"><font color="#242F51">eo</font></span></p>
+</body>

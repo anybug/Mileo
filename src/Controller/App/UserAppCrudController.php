@@ -151,11 +151,27 @@ class UserAppCrudController extends AbstractCrudController
             ])
             ->setColumns(6);
 
-        yield TextField::new('company');
-        yield TextField::new('siret')->setHelp('Requis par la législation de la facturation électronique');
-        yield TextareaField::new('address')->setNumOfRows(2);     
-        yield TextField::new('post_code')->setColumns(4); 
-        yield TextField::new('city')->setColumns(8);     
+        /** @var User $currentUser */
+        $currentUser = $this->getUser();
+
+        if ($currentUser->isFundedByManager()) {
+            /*
+             * Collaborateur Team / client Cabinet financé : il ne paie rien,
+             * les factures portent les coordonnées du manager. La raison sociale
+             * est synchronisée depuis le manager (ManagerProfileCrudController),
+             * donc affichée en lecture seule ; un champ désactivé ignore
+             * toute valeur soumise.
+             */
+            yield TextField::new('company')
+                ->setDisabled()
+                ->setHelp(sprintf('Gérée par %s.', (string) $currentUser->getManagedBy()));
+        } else {
+            yield TextField::new('company');
+            yield TextField::new('siret')->setHelp('Requis par la législation de la facturation électronique');
+            yield TextareaField::new('address')->setNumOfRows(2);
+            yield TextField::new('post_code')->setColumns(4);
+            yield TextField::new('city')->setColumns(8);
+        }
 
         yield FormField::addColumn(6);
         yield FormField::addFieldset('Identifiants')->setIcon('fa fa-user');
@@ -205,6 +221,28 @@ class UserAppCrudController extends AbstractCrudController
     ) {
         /** @var User $user */
         $user = $this->getUser();
+
+        /*
+         * Collaborateur Team / client Cabinet financé : l'accès dépend du
+         * manager. Titulaire Team / Cabinet : un achat Pro écraserait son plan.
+         * Le bouton est masqué dans le profil, mais l'URL reste joignable.
+         */
+        if (!$user->canSubscribeToPro()) {
+            $this->addFlash(
+                'warning',
+                $user->isFundedByManager()
+                    ? 'Votre accès Mileo est fourni par votre responsable : contactez-le pour toute question sur l’abonnement.'
+                    : 'Votre abonnement est géré par l’équipe Mileo : contactez-nous pour toute modification.'
+            );
+
+            return $this->redirect(
+                (clone $this->adminUrlGenerator)
+                    ->unsetAll()
+                    ->setController(self::class)
+                    ->setAction(Action::INDEX)
+                    ->generateUrl()
+            );
+        }
 
         $order = new Order();
 
