@@ -5,8 +5,13 @@ namespace App\Service;
 use App\Entity\Report;
 use App\Entity\ReportLine;
 use Doctrine\ORM\EntityManagerInterface;
+use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
+use Sabre\VObject\InvalidDataException;
 use Sabre\VObject\Reader;
+use Sabre\VObject\Recur\EventIterator;
+use Sabre\VObject\Recur\MaxInstancesExceededException;
+use Sabre\VObject\Recur\NoInstancesException;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -133,6 +138,10 @@ class CalendarReportImporter
 
         $calendar = Reader::read($calendarContent);
 
+        if (!$calendar instanceof VCalendar) {
+            throw new \RuntimeException('Le contenu récupéré n’est pas un calendrier valide.');
+        }
+
         $unrecognizedCount = 0;
         $events = [];
 
@@ -142,21 +151,7 @@ class CalendarReportImporter
         $endDate = \DateTimeImmutable::createFromInterface($report->getEndDate())
             ->setTime(23, 59, 59);
 
-        foreach ($calendar->VEVENT as $event) {
-            if (!$event instanceof VEvent) {
-                continue;
-            }
-
-            $date = $event->DTSTART?->getDateTime();
-
-            if (!$date) {
-                continue;
-            }
-
-            if ($date < $startDate || $date > $endDate) {
-                continue;
-            }
-
+        foreach ($this->getOccurrences($calendar, $startDate, $endDate) as ['date' => $date, 'event' => $event]) {
             $location = trim((string) ($event->LOCATION ?? ''));
 
             if ($location === '') {
@@ -184,7 +179,7 @@ class CalendarReportImporter
             $currentDateKey = $event['date']->format('Y-m-d');
 
             if ($tripMode === self::MODE_TOUR) {
-                if ($previousDateKey === $currentDateKey && $previousEndAddress !== null) {
+                if ($previousDateKey === $currentDateKey) {
                     $lineStartAddress = $previousEndAddress;
                 } else {
                     $lineStartAddress = $startAddress;
@@ -217,6 +212,108 @@ class CalendarReportImporter
         }
 
         return $lines;
+    }
+
+    /**
+     * Retourne les événements qui débutent dans la période, en développant les séries récurrentes
+     * (RRULE/RDATE, exclusions EXDATE et occurrences modifiées RECURRENCE-ID).
+     *
+     * @return list<array{date: \DateTimeImmutable, event: VEvent}>
+     */
+    private function getOccurrences(
+        VCalendar $calendar,
+        \DateTimeImmutable $startDate,
+        \DateTimeImmutable $endDate
+    ): array {
+        $timeZone = $startDate->getTimezone();
+        $singleEvents = [];
+        $series = [];
+        $recurringUids = [];
+
+        foreach ($calendar->VEVENT ?? [] as $event) {
+            if (isset($event->RRULE) || isset($event->RDATE)) {
+                $recurringUids[(string) ($event->UID ?? '')] = true;
+            }
+        }
+
+        foreach ($calendar->VEVENT ?? [] as $event) {
+            if (!$event instanceof VEvent || !isset($event->DTSTART)) {
+                continue;
+            }
+
+            $uid = (string) ($event->UID ?? '');
+
+            if (isset($event->RRULE) || isset($event->RDATE)) {
+                // Sans UID, impossible de rattacher des exceptions : chaque série est traitée isolément.
+                $series[$uid !== '' ? $uid : spl_object_id($event)][] = $event;
+            } elseif ($uid !== '' && isset($event->{'RECURRENCE-ID'}, $recurringUids[$uid])) {
+                $series[$uid][] = $event;
+            } else {
+                $singleEvents[] = $event;
+            }
+        }
+
+        $occurrences = [];
+
+        foreach ($series as $events) {
+            try {
+                array_push($occurrences, ...$this->expandSeries($events, $startDate, $endDate));
+            } catch (NoInstancesException) {
+                // Toutes les occurrences de la série ont été supprimées.
+                continue;
+            } catch (InvalidDataException|MaxInstancesExceededException) {
+                // Récurrence inexploitable : on se rabat sur les dates explicites du calendrier.
+                array_push($singleEvents, ...$events);
+            }
+        }
+
+        foreach ($singleEvents as $event) {
+            $occurrences[] = [
+                'date' => $event->DTSTART->getDateTime($timeZone),
+                'event' => $event,
+            ];
+        }
+
+        $result = [];
+
+        foreach ($occurrences as $occurrence) {
+            // Les événements exprimés en UTC doivent être datés au jour local.
+            $date = $occurrence['date']->setTimezone($timeZone);
+
+            if ($date >= $startDate && $date <= $endDate) {
+                $result[] = ['date' => $date, 'event' => $occurrence['event']];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param list<VEvent> $events événement maître et ses occurrences modifiées
+     *
+     * @return list<array{date: \DateTimeImmutable, event: VEvent}>
+     */
+    private function expandSeries(
+        array $events,
+        \DateTimeImmutable $startDate,
+        \DateTimeImmutable $endDate
+    ): array {
+        $occurrences = [];
+        $iterator = new EventIterator($events, null, $endDate->getTimezone());
+
+        // Une série peut être infinie : la fin de période borne le parcours.
+        while ($iterator->valid() && $iterator->getDtStart() <= $endDate) {
+            if ($iterator->getDtStart() >= $startDate) {
+                $occurrences[] = [
+                    'date' => $iterator->getDtStart(),
+                    'event' => $iterator->getEventObject(),
+                ];
+            }
+
+            $iterator->next();
+        }
+
+        return $occurrences;
     }
 
     public function testCalendarUrl(

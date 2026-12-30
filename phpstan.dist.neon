@@ -3,6 +3,9 @@ includes:
 
 parameters:
     level: 6
+    bootstrapFiles:
+        # Installé par bin/phpunit (à lancer une première fois avant PHPStan)
+        - bin/.phpunit/phpunit/vendor/autoload.php
     paths:
         - bin/
         - config/

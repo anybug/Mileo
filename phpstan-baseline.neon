@@ -2581,15 +2581,9 @@ parameters:
 			path: src/Service/Billing/Document/FacturXInvoiceGenerator.php
 
 		-
-			message: '#^Access to an undefined property Sabre\\VObject\\Component\\VEvent\:\:\$DTSTART\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Service/CalendarReportImporter.php
-
-		-
 			message: '#^Access to an undefined property Sabre\\VObject\\Document\:\:\$VEVENT\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: src/Service/CalendarReportImporter.php
 
 		-
